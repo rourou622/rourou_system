@@ -4238,7 +4238,6 @@
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-leaf"/></svg></span>
           <span class="metric-copy">
             <strong>新鲜</strong>
-            <small>前 1/3 保质时长</small>
           </span>
           <span class="metric-value"><span id="ov-count-fresh">0</span><small>件</small></span>
         </button>
@@ -4247,7 +4246,6 @@
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg></span>
           <span class="metric-copy">
             <strong>陈旧</strong>
-            <small>1/3 ~ 2/3 时长</small>
           </span>
           <span class="metric-value"><span id="ov-count-aging">0</span><small>件</small></span>
         </button>
@@ -4256,7 +4254,6 @@
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-hourglass"/></svg></span>
           <span class="metric-copy">
             <strong>临期</strong>
-            <small>最后 1/3 请优先吃</small>
           </span>
           <span class="metric-value"><span id="ov-count-near">0</span><small>件</small></span>
         </button>
@@ -4267,7 +4264,6 @@
             </svg></span>
           <span class="metric-copy">
             <strong>过期</strong>
-            <small>已超时建议清理</small>
           </span>
           <span class="metric-value"><span id="ov-count-expired">0</span><small>件</small></span>
         </button>
@@ -4329,7 +4325,6 @@
                   </svg></span>
                 <span>用品库存工作台</span>
               </h1>
-              <p>支持卡片 / 列表 / 空间分组三视图，包含开封二次保质期、文本与识图 AI 录入与云端同步</p>
             </div>
             <div class="page-head-actions">
               <div class="more-menu-wrap" id="inventoryMoreWrap">
@@ -4378,7 +4373,6 @@
                   </svg></span>
               </div>
               <div class="stat-card-num" id="stat-count-total">0</div>
-              <div class="stat-card-desc">全部在库物品追踪</div>
             </div>
 
             <div class="stat-card stat-fresh" data-filter-status="fresh" onclick="setStatFilter('fresh')">
@@ -4390,7 +4384,6 @@
                   </svg></span>
               </div>
               <div class="stat-card-num" id="stat-count-fresh">0</div>
-              <div class="stat-card-desc">消耗前 1/3 时长</div>
             </div>
 
             <div class="stat-card stat-aging" data-filter-status="aging" onclick="setStatFilter('aging')">
@@ -4402,7 +4395,6 @@
                   </svg></span>
               </div>
               <div class="stat-card-num" id="stat-count-aging">0</div>
-              <div class="stat-card-desc">消耗 1/3 ~ 2/3 时长</div>
             </div>
 
             <div class="stat-card stat-near" data-filter-status="near" onclick="setStatFilter('near')">
@@ -4414,7 +4406,6 @@
                   </svg></span>
               </div>
               <div class="stat-card-num" id="stat-count-near">0</div>
-              <div class="stat-card-desc">请优先食用 / 使用</div>
             </div>
 
             <div class="stat-card stat-expired" data-filter-status="expired" onclick="setStatFilter('expired')">
@@ -4426,7 +4417,6 @@
                   </svg></span>
               </div>
               <div class="stat-card-num" id="stat-count-expired">0</div>
-              <div class="stat-card-desc">已超时建议清理</div>
             </div>
           </section>
 
@@ -4583,7 +4573,6 @@
                   </svg></span>
                 <span>粮食功劳簿 · 浪费复盘</span>
               </h1>
-              <p>按全部、按月或按年回顾家庭光盘足迹、保鲜挽救率与过期损耗分布</p>
             </div>
             <div class="review-filters">
               <div class="segmented" aria-label="复盘周期">
@@ -4622,7 +4611,6 @@
                 </svg></span>
               <span class="metric-copy">
                 <strong>在库追踪</strong>
-                <small>当前家庭存货</small>
               </span>
               <span class="metric-value"><span id="rev-count-active">0</span><small>件</small></span>
             </div>
@@ -4633,7 +4621,6 @@
                 </svg></span>
               <span class="metric-copy">
                 <strong>成功吃完</strong>
-                <small>所选时段光盘消灭</small>
               </span>
               <span class="metric-value"><span id="rev-count-consumed">0</span><small>件</small></span>
             </div>
@@ -4644,7 +4631,6 @@
                 </svg></span>
               <span class="metric-copy">
                 <strong>过期损耗</strong>
-                <small>所选时段报废清理</small>
               </span>
               <span class="metric-value"><span id="rev-count-wasted">0</span><small>件</small></span>
             </div>
@@ -4655,7 +4641,6 @@
                 </svg></span>
               <span class="metric-copy">
                 <strong>食物保鲜率</strong>
-                <small>吃完 ÷ 已处理总件数</small>
               </span>
               <span class="metric-value" id="rev-rate-text">100%</span>
             </div>
@@ -4681,7 +4666,6 @@
           <section class="panel annual-chart">
             <div class="panel-heading">
               <h2>月度光盘与损耗趋势 (<span id="reviewTrendYearLabel"></span>年)</h2>
-              <span style="font-size:12px; color:var(--muted);">绿柱 = 吃完 · 粉柱 = 报废</span>
             </div>
             <div class="month-bars" id="reviewMonthlyBars"></div>
           </section>
@@ -4754,7 +4738,7 @@
             <!-- 1. 文本智能识别专区 -->
             <div id="tabTextPanel" class="text-ai-section" style="display:none;">
               <div class="text-ai-header">
-                <span>文本智能识别（支持单件或多件商品一次拆解）</span>
+                <span>文本智能识别</span>
                 <button type="button" class="btn secondary btn-sm" onclick="clearTextAiInput()">清空</button>
               </div>
               <textarea id="textAiInput" class="text-ai-textarea" rows="3"
@@ -4800,8 +4784,7 @@
                     onkeydown="if(event.key==='Enter'){event.preventDefault();callRealAiVisionRecognition();}">
                 </div>
                 <div>
-                  <div id="imageRecognizingTip" style="font-size:12px; color:var(--blue);">已就绪，可继续追加图片或按 Ctrl+V
-                    粘贴，全部放好后点击「开始联合识图」</div>
+                  <div id="imageRecognizingTip" style="font-size:12px; color:var(--blue); display:none;"></div>
                   <div class="scan-bar" id="imageScanBar" style="display:none;"></div>
                 </div>
               </div>
@@ -4813,8 +4796,7 @@
                     <use href="#icon-camera" />
                   </svg>
                 </div>
-                <div style="font-weight:500; color:var(--navy); margin-bottom:4px;">点击上传一张或多张照片（包装标签 / 喷码日期 / 小票）</div>
-                <div style="font-size:11px; color:var(--muted);">支持多选或 Ctrl+V 连续粘贴多张图，全部放好后点击「开始联合识图」一次提交</div>
+                <div style="font-weight:500; color:var(--navy);">点击上传或粘贴图片</div>
               </div>
               <input type="file" id="imageFileInput" accept="image/*" multiple style="display:none;"
                 onchange="handleImageFileSelected(this)">
@@ -4823,7 +4805,7 @@
             <!-- 多商品识别预览、修改与 AI 纠错区 (>=2件时自动展开，文本与图片通用) -->
             <div id="aiBatchPreviewSection" class="ai-batch-preview-box" style="display:none;">
               <div class="ai-batch-preview-header">
-                <span class="ai-batch-preview-title" id="aiBatchCountTitle">识别出多件商品（点击单项可展开修改）</span>
+                <span class="ai-batch-preview-title" id="aiBatchCountTitle">识别出多件商品</span>
                 <div class="ai-batch-head-btns">
                   <button type="button" class="btn secondary btn-sm" onclick="addEmptyBatchItem()">+ 补加一项</button>
                   <button type="button" class="btn secondary btn-sm" onclick="cancelBatchPreview()">取消批量</button>
@@ -4860,7 +4842,7 @@
 
               <!-- 单商品 AI 对话纠错栏 (文本/图片识别出 1 件商品时显示) -->
               <div id="singleAiRefineBox" class="ai-batch-refine-box" style="display:none; margin-bottom:14px;">
-                <span class="ai-batch-refine-title">AI 对话纠错（识别不准时直接说一句调整表单）</span>
+                <span class="ai-batch-refine-title">AI 对话纠错</span>
                 <div class="ai-batch-refine-input-row">
                   <input type="text" id="singleAiRefineInput" class="ai-batch-refine-input"
                     placeholder="如：分类改成厨房用品放厨房、保质期改成18个月、购买日期清空..."
@@ -4923,12 +4905,11 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label><span>购买日期</span><span
-                      style="font-weight:400; color:var(--muted); font-size:11px;">选填（默认今天，可清空）</span></label>
+                  <label>购买日期</label>
                   <input type="date" id="form-purchaseDate" class="form-control">
                 </div>
                 <div class="form-group">
-                  <label>过期时间 (自动计算 / 可自定)</label>
+                  <label>过期时间</label>
                   <input type="date" id="form-expireDate" class="form-control"
                     onchange="calculateShelfLifeFromExpireDate(); updateLivePreview();">
                 </div>
@@ -4941,9 +4922,8 @@
                     style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:400; color:var(--navy); margin:0; font-size:13px;">
                     <input type="checkbox" id="form-isOpened" style="accent-color:var(--blue); width:16px; height:16px;"
                       onchange="toggleOpenedSection(this.checked); updateLivePreview();">
-                    <span>物品已开封 / 拆封（启用二次保质期计算）</span>
+                    <span>物品已开封 / 拆封</span>
                   </label>
-                  <span style="font-size:11px; color:var(--blue); font-weight:400;">鲜奶/酱料推荐</span>
                 </div>
 
                 <div id="openedConfigFields"
@@ -4966,9 +4946,6 @@
                     <button type="button" class="shelf-preset-btn" onclick="setOpenedShelfPreset(14)">14天(酸奶)</button>
                     <button type="button" class="shelf-preset-btn" onclick="setOpenedShelfPreset(30)">30天(酱料)</button>
                     <button type="button" class="shelf-preset-btn" onclick="setOpenedShelfPreset(60)">60天(美妆)</button>
-                  </div>
-                  <div style="font-size:11px; color:var(--muted); line-height:1.45;">
-                    系统将比较“未开封过期日”与“开封后过期日”，自动以<strong>更早到期的时间</strong>进行预警与进度追踪。
                   </div>
                 </div>
               </div>
@@ -5063,9 +5040,7 @@
               </div>
             </div>
 
-            <div style="font-weight:500; color:var(--navy); font-size:14px; margin-bottom:4px;">Supabase 数据库同步设置</div>
-            <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">自动共享 expense_tracker 已配置的 Supabase
-              项目，保质期数据将存放在独立数据表中。</div>
+            <div style="font-weight:500; color:var(--navy); font-size:14px; margin-bottom:10px;">Supabase 数据库同步设置</div>
 
             <div class="form-group">
               <label>Supabase Project URL</label>
@@ -5091,18 +5066,17 @@
             </div>
 
             <div
-              style="font-size:12px; color:var(--muted); margin:4px 0 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span>需要初始化或升级云端表字段时可复制 SQL</span>
+              style="font-size:12px; color:var(--muted); margin:4px 0 12px; display:flex; justify-content:flex-start; align-items:center; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn secondary btn-sm" onclick="copySupabaseSQL()">复制建表 / 升级 SQL</button>
             </div>
 
             <div style="margin:14px 0 10px; border-top:1px dashed var(--line-strong); padding-top:14px;">
-              <div style="font-weight:500; color:var(--navy); font-size:14px; margin-bottom:8px;">文本与视觉大模型配置（与记账共享）
+              <div style="font-weight:500; color:var(--navy); font-size:14px; margin-bottom:8px;">文本与视觉大模型配置
               </div>
             </div>
 
             <div class="form-group" id="confAiSelectGroup" style="display:none;">
-              <label>已保存的模型配置（与记账共享）</label>
+              <label>已保存的模型配置</label>
               <select id="conf-ai-select" class="form-control" onchange="onSettingsAiConfigChange()"></select>
             </div>
 
@@ -5193,8 +5167,7 @@
             </div>
           </div>
 
-          <div class="modal-footer" style="justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; color:var(--muted);">支持本地与在线语音双引擎播报及大模型定制食谱</span>
+          <div class="modal-footer" style="justify-content:flex-end; align-items:center;">
             <button type="button" class="btn primary" onclick="closeChefBroadcastModal()">听完了，去处理</button>
           </div>
         </div>
@@ -5234,7 +5207,7 @@
               </button>
             </div>
 
-            <div id="taxonomySyncNote" class="taxonomy-sync-note">正在读取配置...</div>
+            <div id="taxonomySyncNote" class="taxonomy-sync-note" hidden></div>
             <div id="taxonomyModalBody"></div>
           </div>
           <div class="modal-footer" style="justify-content:space-between; align-items:center;">
@@ -5267,9 +5240,6 @@
             </button>
           </div>
           <div class="modal-body">
-            <div style="font-size:13px; color:var(--ink); line-height:1.6; margin-bottom:12px;">
-              请选择你是哪一位家庭成员；登录状态将与资金管理系统共享，仅用于保鲜播报称呼、荣誉称号徽章与记录人标识。
-            </div>
             <div class="account-choice-grid">
               <button type="button" class="account-choice-btn" onclick="quickLoginAccount('猫大王')">
                 <span>猫大王</span>
@@ -5326,6 +5296,10 @@
         // ==========================================
         const STORAGE_KEY_PRODUCTS = 'shelf_life_products_v2';
         const STORAGE_KEY_HISTORY = 'shelf_life_history_v2';
+        const STORAGE_KEY_HISTORY_META = 'shelf_life_history_meta_v2';
+        const SB_HISTORY_ROW_ID = 'history_v2';
+        const MAX_HISTORY_RECORDS = 2000;
+        const MAX_HISTORY_TOMBSTONES = 500;
         const DEFAULT_SB_URL = 'https://kbcmyanjtawfqesrzljq.supabase.co';
         const DEFAULT_SB_TABLE = 'rourou_banana_nest';
         const SB_URL_KEY = 'sb_url';
@@ -5386,6 +5360,7 @@
         ];
 
         let sbClient = null;
+        let historySyncQueue = Promise.resolve();
         let state = {
           currentPage: 'overview', // 'overview' | 'inventory' | 'review'
           products: [],
@@ -5412,6 +5387,7 @@
           taxonomyNewCatIcon: '',
           taxonomyEditCatIcon: '',
           taxonomySyncError: '',
+          historySyncError: '',
           dirtyPages: { overview: false, inventory: false, review: false },
           latestCounts: { countTotal: 0, countFresh: 0, countAging: 0, countNear: 0, countExpired: 0 }
         };
@@ -5730,6 +5706,12 @@
               if (document.getElementById('settingsModal')?.classList.contains('active')) {
                 initSettings();
               }
+            } else if (e.key === STORAGE_KEY_HISTORY || e.key === STORAGE_KEY_HISTORY_META) {
+              const rateBadge = document.getElementById('navRateReview');
+              if (rateBadge && typeof getHallOfFameStats === 'function') {
+                rateBadge.textContent = getHallOfFameStats().rate + '%';
+              }
+              if (typeof renderReviewPage === 'function') renderReviewPage();
             }
           });
           state.pendingSyncPromise = syncWithSupabase(false);
@@ -6025,6 +6007,7 @@
 
           try {
             const taxonomySyncTask = syncTaxonomyFromSupabase().catch(() => { });
+            const historySyncTask = enqueueHistoryCloudSync().catch(() => { });
             let { data, error } = await sbClient
               .from(tableName)
               .select('*')
@@ -6041,7 +6024,7 @@
               state.supabaseStatusReason = formatSupabaseErrorReason(error, tableName);
               updateHeaderSyncStatus('error', state.supabaseStatusReason);
               console.warn('Supabase 查询失败:', error.message);
-              await taxonomySyncTask;
+              await Promise.all([taxonomySyncTask, historySyncTask]);
               renderApp();
               if (showNotify) {
                 await appAlert({
@@ -6057,7 +6040,7 @@
             state.isSupabaseConnected = true;
             state.supabaseStatusReason = '已连接';
             updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
-            await taxonomySyncTask;
+            await Promise.all([taxonomySyncTask, historySyncTask]);
 
             if (data && Array.isArray(data)) {
               if (data.length > 0 && Object.prototype.hasOwnProperty.call(data[0], 'is_opened')) {
@@ -6982,28 +6965,25 @@
         function renderTaxonomySyncNote() {
           const noteEl = document.getElementById('taxonomySyncNote');
           if (!noteEl) return;
-          const usedCount = getActiveCategories().length;
-          const maxCount = CATEGORY_ICON_CATALOG.length;
 
           if (state.taxonomySyncError) {
+            noteEl.hidden = false;
             noteEl.className = 'taxonomy-sync-note has-warn';
             noteEl.innerHTML = `
           <span>云端配置表同步异常：${escapeHtml(state.taxonomySyncError)}</span>
           <button type="button" class="btn secondary btn-sm" onclick="syncTaxonomyFromSupabase()">重试同步</button>
         `;
           } else if (!state.isSupabaseConnected) {
+            noteEl.hidden = false;
             noteEl.className = 'taxonomy-sync-note has-warn';
             noteEl.innerHTML = `
-          <span>当前仅本地预览，连接 Supabase 云端数据集后可多设备同步修改（已用图标 ${usedCount}/${maxCount}）</span>
+          <span>未连接云端，当前仅本地预览</span>
           <button type="button" class="btn secondary btn-sm" onclick="openSettingsModal()">连接云端</button>
         `;
           } else {
+            noteEl.hidden = true;
             noteEl.className = 'taxonomy-sync-note';
-            const locCount = getActiveLocations().length;
-            noteEl.innerHTML = `
-          <span>已连接云端配置表【${DEFAULT_SB_CONFIG_TABLE}】，新增/改名/删除会自动同步多台设备</span>
-          <span>图标 ${usedCount}/${maxCount} · 预设地点 ${locCount} 个</span>
-        `;
+            noteEl.innerHTML = '';
           }
         }
 
@@ -7081,7 +7061,6 @@
 
           <div class="taxonomy-section-title">
             <span>已有分类（${cats.length} / ${CATEGORY_ICON_CATALOG.length}）</span>
-            <span style="font-size:11px; color:var(--muted); font-weight:400;">删除分类后对应物品将自动归入兜底分类</span>
           </div>
           <div class="taxonomy-list">
             ${cats.map(c => {
@@ -7133,7 +7112,6 @@
           <div class="taxonomy-add-card">
             <div class="taxonomy-section-title">
               <span>新增预设存放地点</span>
-              <span style="color:var(--muted); font-weight:400;">空商品新地点也会同步到其他设备</span>
             </div>
             <div class="taxonomy-input-row">
               <input type="text" id="taxNewLocName" class="form-control" maxlength="24" placeholder="输入存放地点（如：餐边柜、阳台储物箱、客厅茶几）" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomLocation();}">
@@ -7143,7 +7121,7 @@
 
           <div class="taxonomy-section-title">
             <span>已配置的存放地点（${locs.length} 个）</span>
-            <span style="font-size:11px; color:var(--muted); font-weight:400;">${unknownCount > 0 ? `另有 ${unknownCount} 件物品为「${UNKNOWN_LOCATION_LABEL}」` : '删除地点后对应物品将自动变为「未知存放地」'}</span>
+            ${unknownCount > 0 ? `<span style="font-size:11px; color:var(--muted); font-weight:400;">另有 ${unknownCount} 件「${UNKNOWN_LOCATION_LABEL}」</span>` : ''}
           </div>
           <div class="taxonomy-list">
             ${locs.length === 0 ? `
@@ -9046,7 +9024,7 @@
 
           if (modalCard) modalCard.classList.add('has-batch-preview');
           if (formEl) formEl.style.display = 'none';
-          if (titleEl) titleEl.textContent = `识别出 ${items.length} 件商品（点击单项可展开修改）`;
+          if (titleEl) titleEl.textContent = `识别出 ${items.length} 件商品`;
           if (btnSaveAll) btnSaveAll.textContent = `一键全部入库 (${items.length} 件)`;
 
           listContainer.innerHTML = '';
@@ -9166,8 +9144,7 @@
                 <span style="color:var(--muted);">天</span>
               ` : ''}
             </div>
-            <div class="editor-footer-row">
-              <span style="font-size:11px; color:var(--muted);">修改即时保留在待入库列表中</span>
+            <div class="editor-footer-row" style="justify-content:flex-end;">
               <button type="button" class="btn secondary btn-sm" onclick="toggleExpandBatchItem(-1)">✓ 完成修改</button>
             </div>
           `;
@@ -9615,7 +9592,8 @@ ${JSON.stringify(currentListForAi)}
             const scanBar = document.getElementById('imageScanBar');
             if (scanBar) scanBar.style.display = 'none';
             if (statusTip) {
-              statusTip.innerHTML = `已放入 <strong>${uploadedVisionImages.length}</strong> 张图片，可继续追加/粘贴；全部放好后点击右上角「开始联合识图」统一分析，避免浪费 token。`;
+              statusTip.innerHTML = '';
+              statusTip.style.display = 'none';
             }
           } catch (err) {
             notify(err.message || '图片读取失败');
@@ -9645,7 +9623,7 @@ ${JSON.stringify(currentListForAi)}
           if (nameEl) {
             nameEl.textContent = uploadedVisionImages.length === 1
               ? `已选 1 张：${uploadedVisionImages[0].fileName}`
-              : `已选 ${uploadedVisionImages.length} 张图片（将联合拼合商品名、生产日期与保质期）`;
+              : `已选 ${uploadedVisionImages.length} 张图片`;
           }
 
           const thumbsHtml = uploadedVisionImages.map((img, idx) => `
@@ -9672,7 +9650,8 @@ ${JSON.stringify(currentListForAi)}
           renderUploadedImagesPreview();
           const statusTip = document.getElementById('imageRecognizingTip');
           if (statusTip) {
-            statusTip.innerHTML = `<span style="color:var(--muted);">已更新图片列表（当前 ${uploadedVisionImages.length} 张），可继续加图或点击「开始联合识图」。</span>`;
+            statusTip.innerHTML = '';
+            statusTip.style.display = 'none';
           }
         }
 
@@ -9684,11 +9663,16 @@ ${JSON.stringify(currentListForAi)}
           const dropzone = document.getElementById('imageUploadDropzone');
           const scanBar = document.getElementById('imageScanBar');
           const hintInput = document.getElementById('imageVisionHintInput');
+          const statusTip = document.getElementById('imageRecognizingTip');
           if (box) box.style.display = 'none';
           if (strip) strip.innerHTML = '';
           if (dropzone) dropzone.style.display = 'block';
           if (scanBar) scanBar.style.display = 'none';
           if (hintInput) hintInput.value = '';
+          if (statusTip) {
+            statusTip.innerHTML = '';
+            statusTip.style.display = 'none';
+          }
         }
 
         function clearUploadedImage() {
@@ -9707,7 +9691,10 @@ ${JSON.stringify(currentListForAi)}
 
           if (!activeConfig || !activeConfig.apiKey) {
             if (scanBar) scanBar.style.display = 'none';
-            statusTip.innerHTML = `<span style="color:var(--expired)">未配置 API Key，请点击右上角「设置」配置视觉模型后使用。</span>`;
+            if (statusTip) {
+              statusTip.style.display = 'block';
+              statusTip.innerHTML = `<span style="color:var(--expired)">未配置 API Key，请点击右上角「设置」配置视觉模型后使用。</span>`;
+            }
             return;
           }
 
@@ -9719,9 +9706,12 @@ ${JSON.stringify(currentListForAi)}
             runBtn.disabled = true;
             runBtn.textContent = '联合识别中...';
           }
-          statusTip.innerHTML = imgs.length > 1
-            ? `正在调用视觉大模型【${escapeHtml(activeConfig.name || apiModel)}】联合分析这 ${imgs.length} 张图片...`
-            : `正在调用视觉大模型【${escapeHtml(activeConfig.name || apiModel)}】分析包装与小票...`;
+          if (statusTip) {
+            statusTip.style.display = 'block';
+            statusTip.innerHTML = imgs.length > 1
+              ? `正在调用视觉大模型【${escapeHtml(activeConfig.name || apiModel)}】联合分析这 ${imgs.length} 张图片...`
+              : `正在调用视觉大模型【${escapeHtml(activeConfig.name || apiModel)}】分析包装与小票...`;
+          }
 
           const todayStr = getTodayString();
           const catListStr = buildAiCategoryListText();
@@ -10183,6 +10173,16 @@ create policy "Enable all access for anon" on ${tableName} for all using (true) 
 alter table ${tableName} add column if not exists is_opened boolean default false;
 alter table ${tableName} add column if not exists opened_date text;
 alter table ${tableName} add column if not exists opened_shelf_life integer default 0;
+
+create table if not exists ${DEFAULT_SB_CONFIG_TABLE} (
+  id text primary key,
+  categories jsonb default '[]'::jsonb,
+  locations jsonb default '[]'::jsonb,
+  updated_at timestamptz default now()
+);
+
+alter table ${DEFAULT_SB_CONFIG_TABLE} enable row level security;
+create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all using (true) with check (true);
 `;
 
           navigator.clipboard.writeText(sql).then(() => {
@@ -10654,7 +10654,8 @@ alter table ${tableName} add column if not exists opened_shelf_life integer defa
         // ==========================================
         function loadHistory() {
           try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY));
+            return Array.isArray(parsed) ? parsed : [];
           } catch (e) {
             return [];
           }
@@ -10662,20 +10663,218 @@ alter table ${tableName} add column if not exists opened_shelf_life integer defa
 
         function saveHistory(list) {
           try {
-            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(Array.isArray(list) ? list : []));
           } catch (e) { }
+        }
+
+        function getHistoryItemTimestamp(item) {
+          const explicit = Number(item && item.createdAt);
+          if (Number.isFinite(explicit) && explicit > 0) return explicit;
+          if (item && typeof item.id === 'string') {
+            const m = item.id.match(/^h-(\d{10,13})-/);
+            if (m) {
+              const idTs = Number(m[1]);
+              if (Number.isFinite(idTs) && idTs > 0) return idTs;
+            }
+          }
+          if (item && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) {
+            const parsedDate = Date.parse(item.date + 'T00:00:00');
+            if (Number.isFinite(parsedDate) && parsedDate > 0) return parsedDate;
+          }
+          return 0;
+        }
+
+        function normalizeHistoryItem(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          const id = String(raw.id || '').trim();
+          const name = String(raw.name || '').trim();
+          if (!id || !name) return null;
+          return {
+            id,
+            productId: String(raw.productId || ''),
+            name,
+            type1: String(raw.type1 || '食品'),
+            action: raw.action === 'wasted' ? 'wasted' : 'consumed',
+            date: String(raw.date || ''),
+            createdAt: getHistoryItemTimestamp(raw),
+            recorder: String(raw.recorder || '肉大王'),
+            statusKey: String(raw.statusKey || 'fresh'),
+            produceDate: String(raw.produceDate || ''),
+            shelfLife: parseInt(raw.shelfLife, 10) || 30,
+            purchaseDate: String(raw.purchaseDate || ''),
+            storageLocation: String(raw.storageLocation || ''),
+            code: String(raw.code || ''),
+            note: String(raw.note || '')
+          };
+        }
+
+        function normalizeHistoryMeta(raw) {
+          const obj = Array.isArray(raw) ? raw[0] : raw;
+          const rawIds = obj && Array.isArray(obj.deletedIds) ? obj.deletedIds : [];
+          const deletedIds = [...new Set(rawIds.map(x => String(x || '').trim()).filter(Boolean))].slice(-MAX_HISTORY_TOMBSTONES);
+          const rawClearedAt = Number(obj && obj.clearedAt);
+          const clearedAt = Number.isFinite(rawClearedAt) && rawClearedAt > 0 ? rawClearedAt : 0;
+          return { deletedIds, clearedAt };
+        }
+
+        function loadHistoryMeta() {
+          try {
+            return normalizeHistoryMeta(JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY_META)));
+          } catch (e) {
+            return { deletedIds: [], clearedAt: 0 };
+          }
+        }
+
+        function saveHistoryMeta(meta) {
+          try {
+            localStorage.setItem(STORAGE_KEY_HISTORY_META, JSON.stringify(normalizeHistoryMeta(meta)));
+          } catch (e) { }
+        }
+
+        function mergeHistoryState(localList, localMeta, cloudList, cloudMeta, hasCloudRow = true) {
+          const normLocalMeta = normalizeHistoryMeta(localMeta);
+          const normCloudMeta = normalizeHistoryMeta(cloudMeta);
+          const mergedClearedAt = Math.max(normLocalMeta.clearedAt, normCloudMeta.clearedAt);
+          const mergedDeletedIds = [...new Set([...normCloudMeta.deletedIds, ...normLocalMeta.deletedIds])].slice(-MAX_HISTORY_TOMBSTONES);
+          const deletedSet = new Set(mergedDeletedIds);
+
+          const normCloudList = (Array.isArray(cloudList) ? cloudList : []).map(normalizeHistoryItem).filter(Boolean);
+          const normLocalList = (Array.isArray(localList) ? localList : []).map(normalizeHistoryItem).filter(Boolean);
+
+          const map = new Map();
+          normCloudList.forEach(item => map.set(item.id, item));
+          normLocalList.forEach(item => {
+            const prev = map.get(item.id);
+            if (!prev) {
+              map.set(item.id, item);
+            } else {
+              map.set(item.id, {
+                ...prev,
+                ...item,
+                createdAt: item.createdAt || prev.createdAt || 0
+              });
+            }
+          });
+
+          const items = Array.from(map.values())
+            .filter(item => {
+              if (deletedSet.has(item.id)) return false;
+              if (mergedClearedAt > 0 && getHistoryItemTimestamp(item) <= mergedClearedAt) return false;
+              return true;
+            })
+            .sort((a, b) => {
+              const ta = getHistoryItemTimestamp(a);
+              const tb = getHistoryItemTimestamp(b);
+              if (tb !== ta) return tb - ta;
+              const dc = String(b.date || '').localeCompare(String(a.date || ''));
+              if (dc !== 0) return dc;
+              return String(b.id).localeCompare(String(a.id));
+            })
+            .slice(0, MAX_HISTORY_RECORDS);
+
+          const hasAnyData = items.length > 0 || mergedDeletedIds.length > 0 || mergedClearedAt > 0;
+          let needsCloudUpload = false;
+          if (!hasCloudRow) {
+            needsCloudUpload = hasAnyData;
+          } else {
+            const cloudDelSet = new Set(normCloudMeta.deletedIds);
+            const metaChanged = normCloudMeta.clearedAt !== mergedClearedAt
+              || normCloudMeta.deletedIds.length !== mergedDeletedIds.length
+              || mergedDeletedIds.some(id => !cloudDelSet.has(id));
+            const itemsChanged = normCloudList.length !== items.length
+              || normCloudList.some((c, i) => c.id !== items[i].id || c.createdAt !== items[i].createdAt);
+            needsCloudUpload = metaChanged || itemsChanged;
+          }
+
+          return {
+            items,
+            meta: { deletedIds: mergedDeletedIds, clearedAt: mergedClearedAt },
+            needsCloudUpload
+          };
+        }
+
+        function refreshReviewRateBadgeAndView() {
+          const rateBadge = document.getElementById('navRateReview');
+          if (rateBadge) {
+            rateBadge.textContent = getHallOfFameStats().rate + '%';
+          }
+          if (state.currentPage === 'review') {
+            renderReviewPage();
+          } else if (state.dirtyPages) {
+            state.dirtyPages.review = true;
+          }
+        }
+
+        async function syncHistoryFromSupabase({ forcePush = false } = {}) {
+          if (!sbClient) return false;
+          try {
+            const { data, error } = await sbClient
+              .from(DEFAULT_SB_CONFIG_TABLE)
+              .select('*')
+              .eq('id', SB_HISTORY_ROW_ID)
+              .limit(1);
+
+            if (error) {
+              state.historySyncError = formatSupabaseErrorReason(error, DEFAULT_SB_CONFIG_TABLE);
+              console.warn('功劳复盘历史同步失败:', state.historySyncError);
+              return false;
+            }
+
+            const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+            const cloudList = Array.isArray(row && row.categories) ? row.categories : [];
+            const cloudMeta = normalizeHistoryMeta(row && row.locations);
+            const merged = mergeHistoryState(loadHistory(), loadHistoryMeta(), cloudList, cloudMeta, Boolean(row));
+
+            saveHistory(merged.items);
+            saveHistoryMeta(merged.meta);
+
+            const hasAnyData = merged.items.length > 0 || merged.meta.deletedIds.length > 0 || merged.meta.clearedAt > 0;
+            if ((forcePush || merged.needsCloudUpload) && (row || hasAnyData)) {
+              const { error: upsertErr } = await sbClient
+                .from(DEFAULT_SB_CONFIG_TABLE)
+                .upsert({
+                  id: SB_HISTORY_ROW_ID,
+                  categories: merged.items,
+                  locations: [merged.meta],
+                  updated_at: new Date().toISOString()
+                });
+              if (upsertErr) {
+                state.historySyncError = formatSupabaseErrorReason(upsertErr, DEFAULT_SB_CONFIG_TABLE);
+                console.warn('功劳复盘历史上传失败:', state.historySyncError);
+                refreshReviewRateBadgeAndView();
+                return false;
+              }
+            }
+
+            state.historySyncError = '';
+            refreshReviewRateBadgeAndView();
+            return true;
+          } catch (e) {
+            state.historySyncError = formatSupabaseErrorReason(e, DEFAULT_SB_CONFIG_TABLE);
+            console.warn('History Sync Error:', e);
+            return false;
+          }
+        }
+
+        function enqueueHistoryCloudSync(opts = {}) {
+          historySyncQueue = historySyncQueue
+            .catch(() => { })
+            .then(() => syncHistoryFromSupabase(opts));
+          return historySyncQueue;
         }
 
         function recordHistory(item, action, statKey) {
           const list = loadHistory();
+          const nowTs = Date.now();
           list.unshift({
-            id: 'h-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            id: 'h-' + nowTs + '-' + Math.random().toString(36).slice(2, 5),
             productId: item.id,
             name: item.name,
             type1: item.type1 || '食品',
             action,
             date: getTodayString(),
-            recorder: item.recorder || '肉大王',
+            createdAt: nowTs,
+            recorder: item.recorder || getCurrentAccountName(),
             statusKey: statKey || (item._stat ? item._stat.key : 'fresh'),
             produceDate: item.produceDate,
             shelfLife: item.shelfLife,
@@ -10684,7 +10883,8 @@ alter table ${tableName} add column if not exists opened_shelf_life integer defa
             code: item.code || '',
             note: item.note || ''
           });
-          saveHistory(list);
+          saveHistory(list.slice(0, MAX_HISTORY_RECORDS));
+          if (sbClient) enqueueHistoryCloudSync({ forcePush: true });
         }
 
         function getHallOfFameStats(filteredList) {
@@ -10920,21 +11120,30 @@ alter table ${tableName} add column if not exists opened_shelf_life integer defa
 
           const ok = await persistProduct(restoredItem, true);
           if (!ok) return;
-          saveHistory(list.filter(h => h.id !== historyId));
+          saveHistory(loadHistory().filter(h => h.id !== historyId));
+          const meta = loadHistoryMeta();
+          if (!meta.deletedIds.includes(historyId)) {
+            meta.deletedIds.push(historyId);
+          }
+          saveHistoryMeta(meta);
+          renderApp();
+          if (sbClient) enqueueHistoryCloudSync({ forcePush: true });
           notify(`已将「${target.name}」撤回至云端库存！`);
         }
 
         async function clearHistoryRecords() {
           const ok = await appConfirm({
             title: '清空功劳复盘足迹',
-            message: '确定清空功劳复盘中的所有历史足迹吗？此操作仅清除本地统计记录。',
+            message: '确定清空功劳复盘中的所有历史足迹吗？连接云端时也会同步清空云端足迹记录。',
             icon: 'icon-trash',
             tone: 'danger',
             confirmText: '确认清空'
           });
           if (!ok) return;
           saveHistory([]);
+          saveHistoryMeta({ deletedIds: [], clearedAt: Date.now() });
           renderApp();
+          if (sbClient) enqueueHistoryCloudSync({ forcePush: true });
           notify('功劳复盘足迹已重置');
         }
 
