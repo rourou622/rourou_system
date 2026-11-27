@@ -1751,6 +1751,149 @@
       margin-bottom: 8px;
     }
 
+    .card-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      margin-bottom: 9px;
+      background: #f6f9fc;
+      border: 1px solid rgba(108, 138, 170, 0.14);
+      border-radius: 8px;
+    }
+
+    .card-qty-label {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 28px;
+      padding: 2px;
+      background: #ffffff;
+      border: 1px solid #cddceb;
+      border-radius: 8px;
+      flex: none;
+    }
+
+    .qty-stepper.is-compact {
+      height: 25px;
+      border-radius: 7px;
+      padding: 1.5px;
+    }
+
+    .qty-stepper.is-form {
+      width: 100%;
+      height: 36px;
+      padding: 3px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #c8daec;
+      border-radius: 10px;
+    }
+
+    .qty-stepper-btn {
+      width: 24px;
+      height: 100%;
+      border: 0;
+      border-radius: 6px;
+      background: #f2f6fb;
+      color: var(--navy);
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      user-select: none;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .qty-stepper.is-compact .qty-stepper-btn {
+      width: 21px;
+      font-size: 13px;
+      border-radius: 5px;
+    }
+
+    .qty-stepper.is-form .qty-stepper-btn {
+      width: 32px;
+      border-radius: 7px;
+      font-size: 15px;
+      background: #edf4fc;
+    }
+
+    .qty-stepper-btn:hover:not(:disabled) {
+      background: #dfecf9;
+      color: var(--blue-dark);
+    }
+
+    .qty-stepper-btn:disabled {
+      color: #aebfd1;
+      background: #f7f9fc;
+      cursor: not-allowed;
+    }
+
+    .qty-stepper-input {
+      width: 38px;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      border-radius: 5px;
+      padding: 0 2px;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .qty-stepper.is-compact .qty-stepper-input {
+      width: 32px;
+      font-size: 12px;
+    }
+
+    .qty-stepper.is-form .qty-stepper-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    .qty-stepper-input::-webkit-inner-spin-button,
+    .qty-stepper-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-stepper-input:focus {
+      outline: none;
+      background: #f4f8fd;
+      box-shadow: inset 0 0 0 1.5px rgba(50, 94, 143, 0.28);
+    }
+
+    .badge-qty {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--blue-dark);
+      background: #eaf2fb;
+      border: 1px solid #c9dcef;
+      padding: 0 6px;
+      border-radius: 999px;
+      margin-left: 5px;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+      flex: none;
+    }
+
     .card-loc-row .icon {
       width: 14px;
       height: 14px;
@@ -2373,6 +2516,12 @@
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-row-qty {
+      display: grid;
+      grid-template-columns: 164px 1fr;
       gap: 12px;
     }
 
@@ -3774,6 +3923,7 @@
 
       .review-grid,
       .form-row,
+      .form-row-qty,
       .editor-two-cols,
       .editor-three-cols {
         grid-template-columns: 1fr;
@@ -4498,6 +4648,8 @@
                 <option value="expiry_desc">过期时间：由远到近</option>
                 <option value="produce_desc">生产日期：最新优先</option>
                 <option value="created_desc">添加时间：倒序</option>
+                <option value="qty_desc">数量：由多到少</option>
+                <option value="qty_asc">数量：由少到多</option>
                 <option value="name_asc">物品名称：A-Z</option>
               </select>
 
@@ -4977,9 +5129,19 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>备注说明 (选填)</label>
-                <input type="text" id="form-note" class="form-control" placeholder="如: 开封后需3天内饮用完毕、买二送一等">
+              <div class="form-row-qty">
+                <div class="form-group">
+                  <label>商品数量 <strong style="color:var(--expired);">*</strong></label>
+                  <div class="qty-stepper is-form">
+                    <button type="button" class="qty-stepper-btn" id="btnFormQtyMinus" onclick="stepFormQuantity(-1)" aria-label="减少数量">−</button>
+                    <input type="number" id="form-quantity" class="qty-stepper-input" min="1" step="1" value="1" inputmode="numeric" required oninput="syncFormQuantityButtons()" onblur="normalizeFormQuantityInput()">
+                    <button type="button" class="qty-stepper-btn" id="btnFormQtyPlus" onclick="stepFormQuantity(1)" aria-label="增加数量">+</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>备注说明 (选填)</label>
+                  <input type="text" id="form-note" class="form-control" placeholder="如: 开封后需3天内饮用完毕、买二送一等">
+                </div>
               </div>
 
               <div class="live-status-preview" id="livePreviewBox">
@@ -5307,6 +5469,7 @@
         const SB_SHELF_TABLE_KEY = 'sb_shelf_table';
         const SB_CURRENT_USER_KEY = 'sb_current_user';
         const SB_SKIP_OPENED_COLS_KEY = 'sb_shelf_skip_opened_cols';
+        const SB_SKIP_QUANTITY_COL_KEY = 'sb_shelf_skip_quantity_col';
         const FAMILY_NAME_KEY = 'leancloud_family_name';
 
         const LS_AI_KEY_NAME = 'lc_ai_key';
@@ -5394,6 +5557,34 @@
 
         function svgIcon(id, cls = '') {
           return `<svg class="icon ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+        }
+
+        function normalizeQuantity(raw, fallback = 1) {
+          if (typeof raw === 'number' && Number.isFinite(raw)) {
+            const q = Math.round(raw);
+            return q >= 1 ? q : fallback;
+          }
+          const m = String(raw ?? '').match(/(\d+)/);
+          if (m) {
+            const q = parseInt(m[1], 10);
+            if (q >= 1) return q;
+          }
+          return fallback;
+        }
+
+        function parseChineseCount(token) {
+          const raw = String(token || '').trim();
+          if (!raw) return 0;
+          if (/^\d+$/.test(raw)) return parseInt(raw, 10);
+          const map = { '零': 0, '一': 1, '两': 2, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+          if (raw === '十') return 10;
+          if (raw.includes('十')) {
+            const [tens, ones] = raw.split('十');
+            const t = tens ? (map[tens] || 0) : 1;
+            const o = ones ? (map[ones] || 0) : 0;
+            return t * 10 + o;
+          }
+          return map[raw] || 0;
         }
 
         // ==========================================
@@ -6046,6 +6237,10 @@
               if (data.length > 0 && Object.prototype.hasOwnProperty.call(data[0], 'is_opened')) {
                 clearSkipOpenedColumns(tableName);
               }
+              if (data.length > 0 && Object.prototype.hasOwnProperty.call(data[0], 'quantity')) {
+                clearSkipQuantityColumn(tableName);
+              }
+              clearAllPendingQuantitySyncs();
               if (data.length === 0 && state.products.length > 0) {
                 renderApp();
                 if (showNotify) notify(`已连接云端表【${tableName}】（当前为空，本地保留 ${state.products.length} 条记录，如需上云可点「推送本地到云端」）`);
@@ -6056,6 +6251,7 @@
                 code: row.code || '',
                 name: row.name || '',
                 type1: row.type1 || '食品',
+                quantity: normalizeQuantity(row.quantity, 1),
                 produceDate: row.produce_date || getTodayString(),
                 shelfLife: parseInt(row.shelf_life, 10) || 30,
                 purchaseDate: row.purchase_date || '',
@@ -6118,38 +6314,15 @@
           if (!okPush) {
             return;
           }
-          const familyName = localStorage.getItem(FAMILY_NAME_KEY) || '肉肉温馨小窝';
-          const rows = state.products.map(p => ({
-            id: p.id,
-            code: p.code,
-            name: p.name,
-            type1: p.type1,
-            produce_date: p.produceDate,
-            shelf_life: p.shelfLife,
-            purchase_date: p.purchaseDate,
-            expire_date: p.expireDate,
-            storage_location: p.storageLocation,
-            recorder: p.recorder || '肉大王',
-            family_name: familyName,
-            note: p.note,
-            is_opened: !!p.isOpened,
-            opened_date: p.openedDate || '',
-            opened_shelf_life: parseInt(p.openedShelfLife, 10) || 0,
-            updated_at: new Date().toISOString()
-          }));
+          let rows = state.products.map(p => applyOptionalColumnsPolicy(buildSupabaseRowPayload(p), tableName));
 
           try {
             notify('正在推送数据至 Supabase...');
             let res = await sbClient.from(tableName).upsert(rows);
-            if (res.error && res.error.message && res.error.message.includes('column') && res.error.message.includes('not exist')) {
-              const cleanRows = rows.map(r => {
-                const copy = { ...r };
-                delete copy.is_opened;
-                delete copy.opened_date;
-                delete copy.opened_shelf_life;
-                return copy;
-              });
-              res = await sbClient.from(tableName).upsert(cleanRows);
+            for (let attempt = 0; attempt < 2 && res.error && isMissingOptionalColumnError(res.error); attempt++) {
+              markMissingOptionalColumnsFromError(res.error, tableName);
+              rows = state.products.map(p => applyOptionalColumnsPolicy(buildSupabaseRowPayload(p), tableName));
+              res = await sbClient.from(tableName).upsert(rows);
             }
             if (res.error) throw res.error;
             state.isSupabaseConnected = true;
@@ -6173,68 +6346,330 @@
           }
         }
 
-        async function consumeProduct(id, skipConfirm = false) {
+        async function processProductConsumption(id, { isWaste = false, skipConfirm = false } = {}) {
           const item = state.products.find(p => p.id === id);
           if (!item) return false;
-          if (!(await ensureDatasetConnectedForWrite('同步消耗记录到云端'))) return false;
-          if (!skipConfirm) {
-            const meta = getCategoryMeta(item.type1);
+          if (!(await ensureDatasetConnectedForWrite(isWaste ? '同步报废记录到云端' : '同步消耗记录到云端'))) return false;
+
+          cancelPendingQuantitySync(id);
+          const totalQty = normalizeQuantity(item.quantity, 1);
+          const meta = getCategoryMeta(item.type1);
+          let actionQty = 1;
+
+          if (totalQty > 1) {
+            const presetNums = [1, 2, 3, 5].filter(n => n < totalQty);
+            const presets = [
+              ...presetNums.map(n => ({ value: n, label: `${n} 件` })),
+              { value: totalQty, label: `全部 (${totalQty} 件)` }
+            ];
+            const picked = await appPromptNumber({
+              title: isWaste ? '确认报废数量' : '确认吃完 / 消耗数量',
+              highlightName: item.name,
+              badgeText: `${meta.label} · 当前库存 ${totalQty} 件`,
+              message: `当前共有 ${totalQty} 件，请选择或输入本次${isWaste ? '过期报废' : '已吃完/用完'}的数量：`,
+              defaultValue: 1,
+              min: 1,
+              max: totalQty,
+              enforceMax: true,
+              unit: `/ ${totalQty} 件`,
+              placeholder: `1 ~ ${totalQty}`,
+              invalidMsg: `请输入 1 ~ ${totalQty} 之间的正整数`,
+              icon: isWaste ? 'icon-trash' : 'icon-eat',
+              tone: isWaste ? 'danger' : 'primary',
+              confirmText: isWaste ? '确认报废' : '确认吃完',
+              presets
+            });
+            if (picked === null || isNaN(picked) || picked <= 0) return false;
+            actionQty = Math.min(totalQty, Math.max(1, Math.round(picked)));
+          } else if (!skipConfirm || isWaste) {
             const confirmed = await appConfirm({
-              title: '确认物品已吃完',
+              title: isWaste ? '确认标记为过期报废' : '确认物品已吃完',
               highlightName: item.name,
               badgeText: meta.label,
-              message: '确认已经食用或消耗完毕吗？完成后将自动计入【功劳复盘】！',
-              icon: 'icon-eat',
-              tone: 'primary',
-              confirmText: '确认吃完'
+              message: isWaste
+                ? '确认将这件物品标记为【过期报废】并记入功劳复盘吗？'
+                : '确认已经食用或消耗完毕吗？完成后将自动计入【功劳复盘】！',
+              icon: isWaste ? 'icon-trash' : 'icon-eat',
+              tone: isWaste ? 'danger' : 'primary',
+              confirmText: isWaste ? '确认报废' : '确认吃完'
             });
             if (!confirmed) return false;
           }
-
-          const remoteOk = await removeProductRemote(id);
-          if (!remoteOk) return false;
 
           const stat = calculateStatus(item.produceDate, item.shelfLife, item.purchaseDate, {
             isOpened: item.isOpened,
             openedDate: item.openedDate,
             openedShelfLife: item.openedShelfLife
           });
+          const historyAction = isWaste ? 'wasted' : 'consumed';
+          const historyStatKey = isWaste ? 'expired' : stat.key;
 
-          recordHistory(item, 'consumed', stat.key);
-          state.products = state.products.filter(p => p.id !== id);
-          saveProductsLocalCache();
-          renderApp();
+          if (actionQty < totalQty) {
+            const remaining = totalQty - actionQty;
+            const updatedItem = { ...item, quantity: remaining };
+            const ok = await persistProduct(updatedItem, false);
+            if (!ok) return false;
 
-          const stats = getHallOfFameStats();
-          notify(`「${item.name}」已用完！当前家庭保鲜率 ${stats.rate}%`);
-          return true;
-        }
-
-        async function wasteProduct(id) {
-          const item = state.products.find(p => p.id === id);
-          if (!item) return false;
-          if (!(await ensureDatasetConnectedForWrite('同步报废记录到云端'))) return false;
-          const meta = getCategoryMeta(item.type1);
-          const confirmed = await appConfirm({
-            title: '确认标记为过期报废',
-            highlightName: item.name,
-            badgeText: meta.label,
-            message: '确认将这件物品标记为【过期报废】并记入功劳复盘吗？',
-            icon: 'icon-trash',
-            tone: 'danger',
-            confirmText: '确认报废'
-          });
-          if (!confirmed) return false;
+            recordHistory({ ...item, quantity: actionQty }, historyAction, historyStatKey);
+            refreshReviewRateBadgeAndView();
+            if (isWaste) {
+              notify(`已将 ${actionQty} 件「${item.name}」记为报废损耗（剩余 ${remaining} 件）`);
+            } else {
+              const stats = getHallOfFameStats();
+              notify(`「${item.name}」已消耗 ${actionQty} 件（剩余 ${remaining} 件）！当前家庭保鲜率 ${stats.rate}%`);
+            }
+            return true;
+          }
 
           const remoteOk = await removeProductRemote(id);
           if (!remoteOk) return false;
 
-          recordHistory(item, 'wasted', 'expired');
+          recordHistory({ ...item, quantity: totalQty }, historyAction, historyStatKey);
           state.products = state.products.filter(p => p.id !== id);
           saveProductsLocalCache();
           renderApp();
-          notify(`已将「${item.name}」记录为报废损耗`);
+
+          if (isWaste) {
+            notify(totalQty > 1 ? `已将「${item.name}」（共 ${totalQty} 件）全部记为报废损耗` : `已将「${item.name}」记录为报废损耗`);
+          } else {
+            const stats = getHallOfFameStats();
+            notify(totalQty > 1 ? `「${item.name}」（共 ${totalQty} 件）已全部用完！当前家庭保鲜率 ${stats.rate}%` : `「${item.name}」已用完！当前家庭保鲜率 ${stats.rate}%`);
+          }
           return true;
+        }
+
+        async function consumeProduct(id, skipConfirm = false) {
+          return processProductConsumption(id, { isWaste: false, skipConfirm });
+        }
+
+        async function wasteProduct(id) {
+          return processProductConsumption(id, { isWaste: true, skipConfirm: false });
+        }
+
+        const pendingQuantitySyncMap = new Map();
+
+        function cancelPendingQuantitySync(id) {
+          const entry = pendingQuantitySyncMap.get(id);
+          if (entry) {
+            clearTimeout(entry.timer);
+            pendingQuantitySyncMap.delete(id);
+          }
+        }
+
+        function clearAllPendingQuantitySyncs() {
+          pendingQuantitySyncMap.forEach(entry => clearTimeout(entry.timer));
+          pendingQuantitySyncMap.clear();
+        }
+
+        function syncQuantityStepperDom(id, qty) {
+          document.querySelectorAll('[data-qty-stepper]').forEach(stepper => {
+            if (stepper.getAttribute('data-qty-stepper') !== id) return;
+            const inp = stepper.querySelector('.qty-stepper-input');
+            if (inp) {
+              inp.value = String(qty);
+              inp.dataset.committedQty = String(qty);
+            }
+            const minusBtn = stepper.querySelector('[data-qty-minus]');
+            if (minusBtn) {
+              minusBtn.disabled = qty <= 1;
+              minusBtn.title = qty <= 1
+                ? '已是最后 1 件，如需清理请点「吃完」或「删除」'
+                : '数量减 1';
+            }
+          });
+          document.querySelectorAll('[data-qty-badge]').forEach(badge => {
+            if (badge.getAttribute('data-qty-badge') !== id) return;
+            badge.textContent = `×${qty}`;
+            badge.style.display = qty > 1 ? 'inline-flex' : 'none';
+          });
+        }
+
+        function applyLocalQuantityState(id, qty) {
+          if (typeof latestEnhancedList !== 'undefined' && Array.isArray(latestEnhancedList)) {
+            const enh = latestEnhancedList.find(x => x.id === id);
+            if (enh) enh.quantity = qty;
+          }
+          if (state.dirtyPages) {
+            if (state.currentPage !== 'overview') state.dirtyPages.overview = true;
+            if (state.currentPage !== 'inventory') state.dirtyPages.inventory = true;
+          }
+          saveProductsLocalCache();
+          syncQuantityStepperDom(id, qty);
+        }
+
+        function rerenderIfSortedByQuantity() {
+          const sortType = document.getElementById('sortSelect')?.value || state.sortBy;
+          if (state.currentPage === 'inventory' && (sortType === 'qty_desc' || sortType === 'qty_asc')) {
+            renderApp({ activePageOnly: true });
+          }
+        }
+
+        function renderQuantityStepperHtml(item, { compact = false } = {}) {
+          const qty = normalizeQuantity(item && item.quantity, 1);
+          const safeId = escapeHtml(item.id);
+          return `
+            <div class="qty-stepper ${compact ? 'is-compact' : ''}" data-qty-stepper="${safeId}">
+              <button type="button" class="qty-stepper-btn" data-qty-minus onclick="stepProductQuantity('${safeId}', -1)" ${qty <= 1 ? 'disabled title="已是最后 1 件，如需清理请点「吃完」或「删除」"' : 'title="数量减 1"'} aria-label="减少数量">−</button>
+              <input type="number" class="qty-stepper-input" min="1" step="1" inputmode="numeric" value="${qty}" data-committed-qty="${qty}" aria-label="商品数量"
+                onfocus="this.select()"
+                onkeydown="handleProductQtyKeydown(event, '${safeId}', this)"
+                onchange="commitProductQuantityInput('${safeId}', this)"
+                onblur="commitProductQuantityInput('${safeId}', this)">
+              <button type="button" class="qty-stepper-btn" data-qty-plus onclick="stepProductQuantity('${safeId}', 1)" title="数量加 1" aria-label="增加数量">+</button>
+            </div>
+          `;
+        }
+
+        function stepProductQuantity(id, delta) {
+          const item = state.products.find(p => p.id === id);
+          if (!item) return;
+          const curQty = normalizeQuantity(item.quantity, 1);
+          const nextQty = Math.max(1, curQty + delta);
+          if (nextQty === curQty) {
+            if (delta < 0) notify('已是最后 1 件，如需清理请点「吃完」或「删除」');
+            return;
+          }
+          queueQuantityUpdate(id, nextQty);
+        }
+
+        function handleProductQtyKeydown(e, id, inputEl) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            inputEl.blur();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            const item = state.products.find(p => p.id === id);
+            const curQty = item ? normalizeQuantity(item.quantity, 1) : 1;
+            inputEl.value = String(curQty);
+            inputEl.blur();
+          }
+        }
+
+        function commitProductQuantityInput(id, inputEl) {
+          const rawStr = String(inputEl?.value ?? '').trim();
+          const item = state.products.find(p => p.id === id);
+          const fallbackQty = item ? normalizeQuantity(item.quantity, 1) : 1;
+          const parsed = parseInt(rawStr, 10);
+          if (!rawStr || isNaN(parsed) || parsed < 1) {
+            if (inputEl) inputEl.value = String(fallbackQty);
+            notify('数量至少为 1（如需清空请点「吃完」或「删除」）');
+            return;
+          }
+          if (inputEl) inputEl.value = String(parsed);
+          queueQuantityUpdate(id, parsed);
+        }
+
+        function queueQuantityUpdate(id, nextQty) {
+          const item = state.products.find(p => p.id === id);
+          if (!item) return;
+          const normalized = normalizeQuantity(nextQty, 1);
+          const curQty = normalizeQuantity(item.quantity, 1);
+          const existing = pendingQuantitySyncMap.get(id);
+
+          if (normalized === curQty) {
+            syncQuantityStepperDom(id, curQty);
+            return;
+          }
+
+          const baselineQty = existing ? existing.baselineQty : curQty;
+          if (existing) clearTimeout(existing.timer);
+
+          item.quantity = normalized;
+          applyLocalQuantityState(id, normalized);
+
+          const timer = setTimeout(() => {
+            flushQuantitySync(id);
+          }, 420);
+
+          pendingQuantitySyncMap.set(id, {
+            timer,
+            baselineQty,
+            latestQty: normalized
+          });
+        }
+
+        async function flushQuantitySync(id) {
+          const entry = pendingQuantitySyncMap.get(id);
+          if (!entry) return;
+          pendingQuantitySyncMap.delete(id);
+
+          const item = state.products.find(p => p.id === id);
+          if (!item) return;
+          const targetQty = normalizeQuantity(item.quantity, 1);
+          if (targetQty === entry.baselineQty) {
+            rerenderIfSortedByQuantity();
+            return;
+          }
+
+          const revertQuantity = () => {
+            const cur = state.products.find(p => p.id === id);
+            if (!cur) return;
+            cur.quantity = entry.baselineQty;
+            applyLocalQuantityState(id, entry.baselineQty);
+            rerenderIfSortedByQuantity();
+          };
+
+          if (!(await ensureDatasetConnectedForWrite('同步商品数量到云端'))) {
+            revertQuantity();
+            return;
+          }
+
+          const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
+          updateHeaderSyncStatus('connecting', `正在更新「${item.name}」数量...`);
+          try {
+            const { error } = await sbClient
+              .from(tableName)
+              .update({
+                quantity: targetQty,
+                updated_at: new Date().toISOString()
+              })
+              .eq('id', id);
+
+            if (error) {
+              if (isMissingOptionalColumnError(error) && (error.message || '').toLowerCase().includes('quantity')) {
+                markSkipQuantityColumn(tableName);
+                revertQuantity();
+                updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+                await appAlert({
+                  title: '云端表缺少 quantity 字段',
+                  message: `数据表【${tableName}】中尚未添加 quantity 列，已恢复原数量。\n\n请在设置中复制升级 SQL 或在 Supabase 执行：\nalter table ${tableName} add column if not exists quantity integer default 1;`,
+                  icon: 'icon-alert',
+                  tone: 'warn'
+                });
+                return;
+              }
+              const reason = formatSupabaseErrorReason(error, tableName);
+              revertQuantity();
+              state.isSupabaseConnected = false;
+              state.supabaseStatusReason = reason;
+              updateHeaderSyncStatus('error', reason);
+              await appAlert({
+                title: '数量同步至云端失败',
+                message: `${reason}\n\n为确保云端与本地一致，已恢复原数量。`,
+                icon: 'icon-alert',
+                tone: 'danger'
+              });
+              return;
+            }
+
+            updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+            rerenderIfSortedByQuantity();
+            notify(`「${item.name}」数量已更新为 ${targetQty}`);
+          } catch (e) {
+            console.warn('Quantity Sync Error:', e);
+            const reason = formatSupabaseErrorReason(e, tableName);
+            revertQuantity();
+            state.isSupabaseConnected = false;
+            state.supabaseStatusReason = reason;
+            updateHeaderSyncStatus('error', reason);
+            await appAlert({
+              title: '数量同步至云端失败',
+              message: `${reason}\n\n为确保云端与本地一致，已恢复原数量。`,
+              icon: 'icon-alert',
+              tone: 'danger'
+            });
+          }
         }
 
         function buildSupabaseRowPayload(itemData) {
@@ -6244,6 +6679,7 @@
             code: itemData.code,
             name: itemData.name,
             type1: itemData.type1,
+            quantity: normalizeQuantity(itemData.quantity, 1),
             produce_date: itemData.produceDate,
             shelf_life: itemData.shelfLife,
             purchase_date: itemData.purchaseDate,
@@ -6259,31 +6695,55 @@
           };
         }
 
-        function loadSkipOpenedTablesMap() {
+        function loadSkipTablesMap(storageKey) {
           try {
-            const parsed = JSON.parse(localStorage.getItem(SB_SKIP_OPENED_COLS_KEY));
+            const parsed = JSON.parse(localStorage.getItem(storageKey));
             return (parsed && typeof parsed === 'object') ? parsed : {};
           } catch (_) {
             return {};
           }
         }
 
+        function shouldSkipColFlag(storageKey, tableName) {
+          return !!loadSkipTablesMap(storageKey)[tableName];
+        }
+
+        function markSkipColFlag(storageKey, tableName) {
+          const map = loadSkipTablesMap(storageKey);
+          if (map[tableName]) return;
+          map[tableName] = true;
+          try { localStorage.setItem(storageKey, JSON.stringify(map)); } catch (_) { }
+        }
+
+        function clearSkipColFlag(storageKey, tableName) {
+          const map = loadSkipTablesMap(storageKey);
+          if (!map[tableName]) return;
+          delete map[tableName];
+          try { localStorage.setItem(storageKey, JSON.stringify(map)); } catch (_) { }
+        }
+
         function shouldSkipOpenedColumns(tableName) {
-          return !!loadSkipOpenedTablesMap()[tableName];
+          return shouldSkipColFlag(SB_SKIP_OPENED_COLS_KEY, tableName);
         }
 
         function markSkipOpenedColumns(tableName) {
-          const map = loadSkipOpenedTablesMap();
-          if (map[tableName]) return;
-          map[tableName] = true;
-          try { localStorage.setItem(SB_SKIP_OPENED_COLS_KEY, JSON.stringify(map)); } catch (_) { }
+          markSkipColFlag(SB_SKIP_OPENED_COLS_KEY, tableName);
         }
 
         function clearSkipOpenedColumns(tableName) {
-          const map = loadSkipOpenedTablesMap();
-          if (!map[tableName]) return;
-          delete map[tableName];
-          try { localStorage.setItem(SB_SKIP_OPENED_COLS_KEY, JSON.stringify(map)); } catch (_) { }
+          clearSkipColFlag(SB_SKIP_OPENED_COLS_KEY, tableName);
+        }
+
+        function shouldSkipQuantityColumn(tableName) {
+          return shouldSkipColFlag(SB_SKIP_QUANTITY_COL_KEY, tableName);
+        }
+
+        function markSkipQuantityColumn(tableName) {
+          markSkipColFlag(SB_SKIP_QUANTITY_COL_KEY, tableName);
+        }
+
+        function clearSkipQuantityColumn(tableName) {
+          clearSkipColFlag(SB_SKIP_QUANTITY_COL_KEY, tableName);
         }
 
         function stripOpenedColumns(payload) {
@@ -6292,6 +6752,26 @@
           delete copy.opened_date;
           delete copy.opened_shelf_life;
           return copy;
+        }
+
+        function applyOptionalColumnsPolicy(payload, tableName) {
+          let copy = { ...payload };
+          if (shouldSkipOpenedColumns(tableName)) copy = stripOpenedColumns(copy);
+          if (shouldSkipQuantityColumn(tableName)) delete copy.quantity;
+          return copy;
+        }
+
+        function markMissingOptionalColumnsFromError(error, tableName) {
+          const msg = (error && error.message) ? error.message.toLowerCase() : '';
+          if (msg.includes('quantity')) {
+            markSkipQuantityColumn(tableName);
+          } else if (msg.includes('is_opened') || msg.includes('opened_date') || msg.includes('opened_shelf_life')) {
+            markSkipOpenedColumns(tableName);
+          } else if (!shouldSkipOpenedColumns(tableName)) {
+            markSkipOpenedColumns(tableName);
+          } else {
+            markSkipQuantityColumn(tableName);
+          }
         }
 
         function isMissingOptionalColumnError(error) {
@@ -6303,22 +6783,21 @@
           if (!(await ensureDatasetConnectedForWrite(isNew ? '添加商品信息' : '保存商品修改'))) {
             return false;
           }
+          if (!isNew) cancelPendingQuantitySync(itemData.id);
 
+          const normalizedItem = { ...itemData, quantity: normalizeQuantity(itemData.quantity, 1) };
           const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
-          let payload = buildSupabaseRowPayload(itemData);
-          if (shouldSkipOpenedColumns(tableName)) {
-            payload = stripOpenedColumns(payload);
-          }
+          let payload = applyOptionalColumnsPolicy(buildSupabaseRowPayload(normalizedItem), tableName);
 
-          const prevIdx = !isNew ? state.products.findIndex(p => p.id === itemData.id) : -1;
+          const prevIdx = !isNew ? state.products.findIndex(p => p.id === normalizedItem.id) : -1;
           const prevItem = prevIdx !== -1 ? { ...state.products[prevIdx] } : null;
 
           const applyLocalChange = () => {
             if (isNew) {
-              state.products.unshift(itemData);
+              state.products.unshift(normalizedItem);
             } else {
-              const curIdx = state.products.findIndex(p => p.id === itemData.id);
-              if (curIdx !== -1) state.products[curIdx] = itemData;
+              const curIdx = state.products.findIndex(p => p.id === normalizedItem.id);
+              if (curIdx !== -1) state.products[curIdx] = normalizedItem;
             }
             saveProductsLocalCache();
             renderApp({ activePageOnly: optimistic });
@@ -6326,12 +6805,12 @@
 
           const rollbackLocalChange = () => {
             if (isNew) {
-              state.products = state.products.filter(p => p.id !== itemData.id);
+              state.products = state.products.filter(p => p.id !== normalizedItem.id);
             } else {
-              const curIdx = state.products.findIndex(p => p.id === itemData.id);
+              const curIdx = state.products.findIndex(p => p.id === normalizedItem.id);
               if (curIdx !== -1 && prevItem) {
                 state.products[curIdx] = prevItem;
-              } else if (prevItem && !state.products.some(p => p.id === itemData.id)) {
+              } else if (prevItem && !state.products.some(p => p.id === normalizedItem.id)) {
                 state.products.splice(Math.max(0, Math.min(prevIdx, state.products.length)), 0, prevItem);
               }
             }
@@ -6342,8 +6821,8 @@
           if (optimistic) {
             applyLocalChange();
             if (typeof onOptimisticApplied === 'function') onOptimisticApplied();
-            updateHeaderSyncStatus('connecting', `正在同步「${itemData.name}」到云端...`);
-            notify(isNew ? `已添加「${itemData.name}」，正在后台同步...` : `已更新「${itemData.name}」，正在后台同步...`);
+            updateHeaderSyncStatus('connecting', `正在同步「${normalizedItem.name}」到云端...`);
+            notify(isNew ? `已添加「${normalizedItem.name}」，正在后台同步...` : `已更新「${normalizedItem.name}」，正在后台同步...`);
           }
 
           try {
@@ -6351,13 +6830,13 @@
             if (isNew) {
               result = await sbClient.from(tableName).insert([payload]);
             } else {
-              result = await sbClient.from(tableName).update(payload).eq('id', itemData.id);
+              result = await sbClient.from(tableName).update(payload).eq('id', normalizedItem.id);
             }
-            if (result.error && isMissingOptionalColumnError(result.error)) {
-              markSkipOpenedColumns(tableName);
-              payload = stripOpenedColumns(payload);
+            for (let attempt = 0; attempt < 2 && result.error && isMissingOptionalColumnError(result.error); attempt++) {
+              markMissingOptionalColumnsFromError(result.error, tableName);
+              payload = applyOptionalColumnsPolicy(buildSupabaseRowPayload(normalizedItem), tableName);
               if (isNew) result = await sbClient.from(tableName).insert([payload]);
-              else result = await sbClient.from(tableName).update(payload).eq('id', itemData.id);
+              else result = await sbClient.from(tableName).update(payload).eq('id', normalizedItem.id);
             }
             if (result.error) {
               const reason = formatSupabaseErrorReason(result.error, tableName);
@@ -6447,7 +6926,10 @@
           try {
             const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
             if (raw) {
-              state.products = JSON.parse(raw);
+              const parsed = JSON.parse(raw);
+              state.products = Array.isArray(parsed)
+                ? parsed.map(p => ({ ...p, quantity: normalizeQuantity(p && p.quantity, 1) }))
+                : [];
             } else {
               state.products = [];
             }
@@ -6472,6 +6954,7 @@
             confirmText: '确认清空'
           });
           if (!ok) return;
+          clearAllPendingQuantitySyncs();
           state.products = [];
           saveProductsLocalCache();
           renderApp();
@@ -7650,6 +8133,7 @@
                 <thead>
                   <tr>
                     <th>物品名称</th>
+                    <th>数量</th>
                     <th>生产日期</th>
                     <th>保质时长</th>
                     <th>购买日期</th>
@@ -7679,6 +8163,7 @@
                             </div>
                           </div>
                         </td>
+                        <td>${renderQuantityStepperHtml(p, { compact: true })}</td>
                         <td><time>${p.produceDate}</time></td>
                         <td>${p.shelfLife} 天</td>
                         <td><time>${p.isOpened ? `${p.openedDate} 开封` : (p.purchaseDate || '—')}</time></td>
@@ -7735,6 +8220,7 @@
               ${attentionItems.slice(0, 5).map(p => {
                 const s = p._stat;
                 const meta = getCategoryMeta(p.type1);
+                const qty = normalizeQuantity(p.quantity, 1);
                 const leftDesc = s.daysLeft < 0
                   ? `已过期 ${Math.abs(s.daysLeft)} 天`
                   : (s.daysLeft === 0 ? '今天到期' : `剩余 ${s.daysLeft} 天`);
@@ -7743,7 +8229,7 @@
                     <button type="button" class="attention-item" onclick="editProduct('${p.id}')">
                       <span class="item-icon ${meta.tone}">${svgIcon(meta.icon)}</span>
                       <span class="attention-item-copy">
-                        <strong>${escapeHtml(p.name)}</strong>
+                        <strong>${escapeHtml(p.name)}<span class="badge-qty" data-qty-badge="${escapeHtml(p.id)}" ${qty > 1 ? '' : 'style="display:none;"'}>×${qty}</span></strong>
                         <small>${leftDesc}${p.isOpened ? ` · 已开封限${p.openedShelfLife}天` : ''}</small>
                       </span>
                       <span class="status-badge ${s.badgeCls}">${s.text}</span>
@@ -7837,6 +8323,8 @@
             if (sortType === 'expiry_desc') return new Date(b._stat.expireDateStr) - new Date(a._stat.expireDateStr);
             if (sortType === 'produce_desc') return new Date(b.produceDate) - new Date(a.produceDate);
             if (sortType === 'created_desc') return (b.id || '').localeCompare(a.id || '');
+            if (sortType === 'qty_desc') return normalizeQuantity(b.quantity, 1) - normalizeQuantity(a.quantity, 1);
+            if (sortType === 'qty_asc') return normalizeQuantity(a.quantity, 1) - normalizeQuantity(b.quantity, 1);
             if (sortType === 'name_asc') return (a.name || '').localeCompare(b.name || '');
             return 0;
           });
@@ -7942,6 +8430,11 @@
             </div>
           </div>
 
+          <div class="card-qty-row">
+            <span class="card-qty-label">库存数量</span>
+            ${renderQuantityStepperHtml(p)}
+          </div>
+
           ${p.storageLocation ? `
             <div class="card-loc-row">
               ${svgIcon(getLocationIconId(p.storageLocation))}
@@ -7981,6 +8474,7 @@
               <tr>
                 <th>状态</th>
                 <th>物品名称</th>
+                <th>数量</th>
                 <th>分类</th>
                 <th>生产日期</th>
                 <th>保质期</th>
@@ -8008,6 +8502,7 @@
                         </div>
                       </div>
                     </td>
+                    <td>${renderQuantityStepperHtml(p, { compact: true })}</td>
                     <td>${escapeHtml(meta.label)}</td>
                     <td><time>${p.produceDate}</time></td>
                     <td>${p.shelfLife} 天</td>
@@ -8183,6 +8678,8 @@
           document.getElementById('form-produceDate').value = todayStr;
           document.getElementById('form-shelfLife').value = '180';
           document.getElementById('form-purchaseDate').value = todayStr;
+          document.getElementById('form-quantity').value = '1';
+          syncFormQuantityButtons();
           document.getElementById('form-code').value = String(Math.floor(1000 + Math.random() * 9000));
           const validKeys = getValidCategoryKeys();
           document.getElementById('form-type1').value = validKeys.includes('食品') ? '食品' : (validKeys[0] || FALLBACK_CATEGORY_KEY);
@@ -8222,6 +8719,8 @@
           document.getElementById('form-purchaseDate').value = item.purchaseDate || '';
           document.getElementById('form-expireDate').value = item.expireDate || '';
           document.getElementById('form-storageLocation').value = item.storageLocation || '';
+          document.getElementById('form-quantity').value = String(normalizeQuantity(item.quantity, 1));
+          syncFormQuantityButtons();
           document.getElementById('form-code').value = item.code || '';
           document.getElementById('form-note').value = item.note || '';
           syncLocationComboClearBtn('formLocationCombo');
@@ -8248,6 +8747,30 @@
           document.getElementById('entryModal').classList.remove('active');
         }
 
+        function syncFormQuantityButtons() {
+          const inp = document.getElementById('form-quantity');
+          const minusBtn = document.getElementById('btnFormQtyMinus');
+          if (!inp || !minusBtn) return;
+          const val = parseInt(String(inp.value || '').trim(), 10);
+          minusBtn.disabled = isNaN(val) || val <= 1;
+        }
+
+        function normalizeFormQuantityInput() {
+          const inp = document.getElementById('form-quantity');
+          if (!inp) return;
+          const parsed = parseInt(String(inp.value || '').trim(), 10);
+          inp.value = String((!isNaN(parsed) && parsed >= 1) ? parsed : 1);
+          syncFormQuantityButtons();
+        }
+
+        function stepFormQuantity(delta) {
+          const inp = document.getElementById('form-quantity');
+          if (!inp) return;
+          const cur = normalizeQuantity(inp.value, 1);
+          inp.value = String(Math.max(1, cur + delta));
+          syncFormQuantityButtons();
+        }
+
         let isSubmittingSingleProduct = false;
 
         async function handleFormSubmit(e) {
@@ -8259,6 +8782,7 @@
 
           const name = document.getElementById('form-name').value.trim();
           const type1 = document.getElementById('form-type1').value;
+          const quantity = normalizeQuantity(document.getElementById('form-quantity').value, 0);
           const produceDate = document.getElementById('form-produceDate').value;
           const shelfLife = parseInt(document.getElementById('form-shelfLife').value, 10);
           const purchaseDate = document.getElementById('form-purchaseDate').value.trim();
@@ -8272,6 +8796,7 @@
           const openedShelfLife = parseInt(document.getElementById('form-openedShelfLife').value, 10) || 0;
 
           if (!name) return notify('请输入物品名称');
+          if (!quantity || quantity < 1) return notify('请输入大于 0 的整数商品数量');
           if (!produceDate) return notify('请选择生产日期');
           if (isNaN(shelfLife) || shelfLife <= 0) return notify('请输入合法的保质期天数');
 
@@ -8284,6 +8809,7 @@
             id: id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
             name,
             type1,
+            quantity,
             produceDate,
             shelfLife,
             purchaseDate,
@@ -8333,6 +8859,7 @@
           const item = state.products.find(p => p.id === id);
           if (!item) return;
           if (!(await ensureDatasetConnectedForWrite('从云端删除物品'))) return;
+          cancelPendingQuantitySync(id);
 
           const stat = calculateStatus(item.produceDate, item.shelfLife, item.purchaseDate, {
             isOpened: item.isOpened,
@@ -8341,12 +8868,14 @@
           });
 
           const meta = getCategoryMeta(item.type1);
+          const qty = normalizeQuantity(item.quantity, 1);
+          const qtySuffix = qty > 1 ? ` · 共 ${qty} 件` : '';
           let isWaste = false;
           if (stat.key === 'expired') {
             const choice = await appChoiceDialog({
               title: '清理已过期物品',
               highlightName: item.name,
-              badgeText: `${meta.label} · 已过期`,
+              badgeText: `${meta.label}${qtySuffix} · 已过期`,
               message: '该物品已过期，请选择移除方式：',
               icon: 'icon-trash',
               tone: 'danger',
@@ -8363,8 +8892,10 @@
             const okDel = await appConfirm({
               title: '确认删除物品',
               highlightName: item.name,
-              badgeText: meta.label,
-              message: '确定要从云端与收纳清单中删除这件物品吗？',
+              badgeText: `${meta.label}${qtySuffix}`,
+              message: qty > 1
+                ? `确定要从云端与收纳清单中删除这整批物品（共 ${qty} 件）吗？`
+                : '确定要从云端与收纳清单中删除这件物品吗？',
               icon: 'icon-trash',
               tone: 'danger',
               confirmText: '确认删除'
@@ -8612,9 +9143,12 @@
             openedShelfLife = type1 === '饮料' ? 3 : (type1 === '食品' ? 7 : 30);
           }
 
+          const quantity = normalizeQuantity(raw.quantity ?? raw.count ?? raw.qty ?? raw.amount, 1);
+
           return {
             name,
             type1,
+            quantity,
             produceDate,
             shelfLife,
             purchaseDate,
@@ -8751,6 +9285,7 @@
 9. "openedDate": 若已开封则为 YYYY-MM-DD
 10. "openedShelfLife": 若已开封则为开封后有效天数（整数）
 11. "note": 备注或注意事项（如原始保质期范围“保质期7-10天”、“要今天喝完”等）
+12. "quantity": 商品数量（正整数，默认 1；如“3瓶纯牛奶”“两袋面包”则提取为 3、2，同款多件请合并输出 1 个对象并设对应数量）
 
 注意：如果句子中多个商品共享同一组日期、保质期或存放方式，请把这些共享属性逐条填入每个拆解出来的商品对象中。
 严格只输出合法 JSON 数组，禁止使用 markdown 代码块包裹，禁止附加任何额外文字。`;
@@ -8940,22 +9475,42 @@
             .replace(/(?:需要|需|应该|建议)\s*(?:冰箱)?(?:冷藏|冷冻|常温)(?:保存|存放|放置)?/g, ' ')
             .replace(/(已开封|拆封|已开)(后[限有效期]*\s*\d+\s*天)?/g, ' ')
             .replace(/(?:今天|昨天|前天|超市|网上|购买|买了|买|购入|下单|点了|点|当天|同天|现做|生产的|生产日期|生产|出厂的|出厂)/g, ' ')
-            .replace(/(?:一|两|二|三|四|五|六|七|八|九|十|\d+)\s*(?:杯|瓶|盒|袋|箱|包|罐|桶|份|个|支|条|块|听)/g, ' ')
             .replace(/[（）()【】\[\]]/g, ' ')
             .replace(/[，,、；;\n]+/g, '|')
             .replace(/\s*(?:和|以及|还有)\s*/g, '|');
 
-          const rawNames = cleaned
-            .split('|')
-            .map(s => s.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').trim())
-            .filter(s =>
-              s.length >= 1 &&
-              !/^(?:要|需要|必须|得|保存|放|存|喝完|吃完|用完|记得|注意|尽快|尽量|常温|冷藏|冷冻|了|的|吧|啊|呢|哦)+$/.test(s) &&
-              !/^(?:要|需要|必须|得|记得|尽快)\s*(?:喝|吃|用|放|存|保)/.test(s)
-            );
+          const qtyUnitRe = /(\d+|[一两二三四五六七八九十]+)\s*(?:杯|瓶|盒|袋|箱|包|罐|桶|份|个|支|条|块|听)/g;
+          const mulSuffixRe = /[×*]\s*(\d+)\s*$/;
+          const parsedEntries = [];
+          cleaned.split('|').forEach(seg => {
+            let s = seg.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').trim();
+            if (!s) return;
+            let qty = 1;
+            const unitMatches = [...s.matchAll(qtyUnitRe)];
+            if (unitMatches.length > 0) {
+              const parsed = parseChineseCount(unitMatches[unitMatches.length - 1][1]);
+              if (parsed >= 1) qty = parsed;
+              s = s.replace(qtyUnitRe, ' ');
+            } else {
+              const mulMatch = s.match(mulSuffixRe);
+              if (mulMatch) {
+                const parsed = parseInt(mulMatch[1], 10);
+                if (parsed >= 1) qty = parsed;
+                s = s.replace(mulSuffixRe, ' ');
+              }
+            }
+            const cleanName = s.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+            if (
+              cleanName.length >= 1 &&
+              !/^(?:要|需要|必须|得|保存|放|存|喝完|吃完|用完|记得|注意|尽快|尽量|常温|冷藏|冷冻|了|的|吧|啊|呢|哦)+$/.test(cleanName) &&
+              !/^(?:要|需要|必须|得|记得|尽快)\s*(?:喝|吃|用|放|存|保)/.test(cleanName)
+            ) {
+              parsedEntries.push({ name: cleanName, quantity: qty });
+            }
+          });
 
-          const names = rawNames.length > 0 ? rawNames : ['录入商品'];
-          return names.map(name => {
+          const entries = parsedEntries.length > 0 ? parsedEntries : [{ name: '录入商品', quantity: 1 }];
+          return entries.map(({ name, quantity }) => {
             const type1 = inferCategoryFromName(name);
             const effShelfLife = hasExplicitShelfLife ? shelfLife : inferDefaultShelfLife(name, type1);
             const effOpenedLife = isOpened
@@ -8964,6 +9519,7 @@
             return normalizeRecognizedItem({
               name,
               type1,
+              quantity,
               produceDate,
               shelfLife: effShelfLife,
               purchaseDate,
@@ -9032,6 +9588,7 @@
           items.forEach((item, index) => {
             const isExpanded = (expandedBatchIndex === index);
             const meta = getCategoryMeta(item.type1);
+            const qty = normalizeQuantity(item.quantity, 1);
             const expireStr = item.expireDate || computeExpireDateStr(item.produceDate, item.shelfLife);
 
             const card = document.createElement('div');
@@ -9047,6 +9604,7 @@
             <div class="batch-summary-left">
               <span class="batch-index-badge">#${index + 1}</span>
               <span class="batch-summary-title" title="${escapeHtml(item.name)}">${escapeHtml(item.name || '未命名商品')}</span>
+              ${qty > 1 ? `<span class="badge-qty" style="margin-left:2px;">×${qty}</span>` : ''}
             </div>
             <div class="batch-summary-right">
               <span class="batch-summary-days">保质 ${item.shelfLife} 天</span>
@@ -9124,13 +9682,21 @@
             </div>
             <div class="editor-two-cols">
               <div>
+                <span class="editor-input-label">商品数量</span>
+                <div class="qty-stepper is-compact" style="width:100%; height:32px; border-radius:7px;">
+                  <button type="button" class="qty-stepper-btn" ${qty <= 1 ? 'disabled' : ''} onclick="updateBatchItemField(${index}, 'quantity', Math.max(1, ${qty} - 1))" aria-label="减少数量">−</button>
+                  <input type="number" class="qty-stepper-input" style="flex:1; min-width:0;" min="1" step="1" inputmode="numeric" value="${qty}" onchange="updateBatchItemField(${index}, 'quantity', normalizeQuantity(this.value, 1))">
+                  <button type="button" class="qty-stepper-btn" onclick="updateBatchItemField(${index}, 'quantity', ${qty} + 1)" aria-label="增加数量">+</button>
+                </div>
+              </div>
+              <div>
                 <span class="editor-input-label">购买日期 (选填，可清空)</span>
                 <input type="date" class="editor-input" value="${escapeHtml(item.purchaseDate || '')}" onchange="updateBatchItemField(${index}, 'purchaseDate', this.value)">
               </div>
-              <div>
-                <span class="editor-input-label">备注说明</span>
-                <input type="text" class="editor-input" value="${escapeHtml(item.note || '')}" oninput="updateBatchItemFieldSilent(${index}, 'note', this.value)">
-              </div>
+            </div>
+            <div>
+              <span class="editor-input-label">备注说明</span>
+              <input type="text" class="editor-input" value="${escapeHtml(item.note || '')}" oninput="updateBatchItemFieldSilent(${index}, 'note', this.value)">
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink);">
               <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
@@ -9224,6 +9790,7 @@
           currentBatchAiItems.push({
             name: '新物品',
             type1: first.type1 ? resolveCategoryKey(first.type1) : defaultType,
+            quantity: 1,
             produceDate: first.produceDate || todayStr,
             shelfLife: first.shelfLife || 30,
             purchaseDate: first.purchaseDate !== undefined ? first.purchaseDate : todayStr,
@@ -9298,6 +9865,7 @@
             index: idx + 1,
             name: item.name,
             type1: item.type1,
+            quantity: normalizeQuantity(item.quantity, 1),
             produceDate: item.produceDate,
             shelfLife: item.shelfLife,
             purchaseDate: item.purchaseDate,
@@ -9321,7 +9889,7 @@ ${JSON.stringify(currentListForAi)}
 "${instruction}"
 
 规则说明：
-1. 序号指代（如“第2条改成...”）、名称匹配（如“麻辣兔头删掉”）、字段调整（如“保质期改18个月”、“分类改成厨房用品”、“放厨房”、“购买日期清空”等）：精准修改对应条目；若用户明确要求清空购买日期，将 purchaseDate 设为 ""。
+1. 序号指代（如“第2条改成...”）、名称匹配（如“麻辣兔头删掉”）、字段调整（如“数量改成3”“保质期改18个月”“分类改成厨房用品”“放厨房”“购买日期清空”等）：精准修改对应条目；若用户明确要求清空购买日期，将 purchaseDate 设为 ""。
 2. 条目合并（如“前两个是一个物品”、“把第1条和第2条合并”）：将对应条目的有效品名、分类、明确生产日期与保质天数互补合并为 1 个完整对象，删除多余重复条目，并同步重算过期日期 expireDate。
 3. 当生产日期 produceDate 或保质天数 shelfLife 发生变化时，同步重新计算对应的过期日期 expireDate（YYYY-MM-DD）；若用户直接改过期日期，也同步修正 shelfLife 天数。
 4. 未被要求修改的条目与字段请保持原样。
@@ -9366,6 +9934,7 @@ ${JSON.stringify(currentListForAi)}
           const currentItem = {
             name: (document.getElementById('form-name')?.value || '').trim() || '当前商品',
             type1: resolveCategoryKey(document.getElementById('form-type1')?.value),
+            quantity: normalizeQuantity(document.getElementById('form-quantity')?.value, 1),
             produceDate: document.getElementById('form-produceDate')?.value || getTodayString(),
             shelfLife: parseInt(document.getElementById('form-shelfLife')?.value, 10) || 30,
             purchaseDate: document.getElementById('form-purchaseDate')?.value || '',
@@ -9438,6 +10007,7 @@ ${JSON.stringify(currentListForAi)}
                 code,
                 name: item.name,
                 type1: item.type1,
+                quantity: normalizeQuantity(item.quantity, 1),
                 produceDate: item.produceDate,
                 shelfLife: item.shelfLife,
                 purchaseDate: item.purchaseDate,
@@ -9457,11 +10027,7 @@ ${JSON.stringify(currentListForAi)}
             }
 
             const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
-            const skipOpened = shouldSkipOpenedColumns(tableName);
-            let payloads = newProducts.map(itemData => {
-              const p = buildSupabaseRowPayload(itemData);
-              return skipOpened ? stripOpenedColumns(p) : p;
-            });
+            let payloads = newProducts.map(itemData => applyOptionalColumnsPolicy(buildSupabaseRowPayload(itemData), tableName));
 
             const insertedIds = new Set(newProducts.map(p => p.id));
             const savedCount = newProducts.length;
@@ -9480,9 +10046,9 @@ ${JSON.stringify(currentListForAi)}
 
             try {
               let res = await sbClient.from(tableName).insert(payloads);
-              if (res.error && isMissingOptionalColumnError(res.error)) {
-                markSkipOpenedColumns(tableName);
-                payloads = payloads.map(stripOpenedColumns);
+              for (let attempt = 0; attempt < 2 && res.error && isMissingOptionalColumnError(res.error); attempt++) {
+                markMissingOptionalColumnsFromError(res.error, tableName);
+                payloads = newProducts.map(itemData => applyOptionalColumnsPolicy(buildSupabaseRowPayload(itemData), tableName));
                 res = await sbClient.from(tableName).insert(payloads);
               }
               if (res.error) {
@@ -9741,6 +10307,7 @@ ${JSON.stringify(currentListForAi)}
 6. "expireDate": 过期时间 YYYY-MM-DD
 7. "storageLocation": 推荐存放位置（优先从当前预设地点 [${locListStr}] 中选择，或如实填写具体位置）
 8. "note": 备注（如规格、多图拼合说明或注意事项等）
+9. "quantity": 商品数量（正整数，默认 1；如小票写有“×3”“数量: 2”或同款同日期多件，请合并为 1 个对象并填对应数量）
 
 严格只输出合法 JSON 数组，禁止 markdown 代码块包裹，禁止附加任何额外文字。`;
 
@@ -9795,6 +10362,10 @@ ${JSON.stringify(currentListForAi)}
         function applyParsedDataToForm(data) {
           if (data.name) document.getElementById('form-name').value = data.name;
           if (data.type1) document.getElementById('form-type1').value = normalizeCategoryKey(data.type1);
+          if (data.quantity !== undefined) {
+            document.getElementById('form-quantity').value = String(normalizeQuantity(data.quantity, 1));
+            syncFormQuantityButtons();
+          }
           if (data.produceDate) document.getElementById('form-produceDate').value = data.produceDate;
           if (data.shelfLife) document.getElementById('form-shelfLife').value = data.shelfLife;
           if (data.purchaseDate !== undefined) document.getElementById('form-purchaseDate').value = data.purchaseDate || '';
@@ -10151,6 +10722,7 @@ create table if not exists ${tableName} (
   id text primary key,
   name text not null,
   type1 text default '食品',
+  quantity integer default 1,
   produce_date text,
   shelf_life integer default 30,
   purchase_date text,
@@ -10173,6 +10745,7 @@ create policy "Enable all access for anon" on ${tableName} for all using (true) 
 alter table ${tableName} add column if not exists is_opened boolean default false;
 alter table ${tableName} add column if not exists opened_date text;
 alter table ${tableName} add column if not exists opened_shelf_life integer default 0;
+alter table ${tableName} add column if not exists quantity integer default 1;
 
 create table if not exists ${DEFAULT_SB_CONFIG_TABLE} (
   id text primary key,
@@ -10313,14 +10886,14 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             bodyParts.push(`<div class="app-dialog-msg">${escapeHtml(config.message)}</div>`);
           }
 
+          const minPromptAttr = config.min !== undefined ? Number(config.min) : 1;
+          const maxPromptAttr = config.max !== undefined ? Number(config.max) : 3650;
           if (config.mode === 'promptNumber') {
             const valStr = config.defaultValue !== undefined && config.defaultValue !== null ? String(config.defaultValue) : '';
-            const minAttr = config.min !== undefined ? Number(config.min) : 1;
-            const maxAttr = config.max !== undefined ? Number(config.max) : 3650;
             const unitHtml = config.unit ? `<span class="app-dialog-prompt-unit">${escapeHtml(config.unit)}</span>` : '';
             const presets = Array.isArray(config.presets) ? config.presets : [];
             const presetsHtml = presets.length > 0
-              ? `<div class="shelf-presets" style="margin-top:10px;">${presets.map(pr => `<button type="button" class="shelf-preset-btn" data-days="${Number(pr.days)}" onclick="setAppDialogPromptPreset(Number(this.dataset.days))">${escapeHtml(pr.label)}</button>`).join('')}</div>`
+              ? `<div class="shelf-presets" style="margin-top:10px;">${presets.map(pr => `<button type="button" class="shelf-preset-btn" data-days="${Number(pr.value !== undefined ? pr.value : pr.days)}" onclick="setAppDialogPromptPreset(Number(this.dataset.days))">${escapeHtml(pr.label)}</button>`).join('')}</div>`
               : '';
             bodyParts.push(`
           <div class="app-dialog-prompt-box">
@@ -10329,8 +10902,8 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
                 type="number"
                 class="form-control"
                 id="appDialogPromptInput"
-                min="${minAttr}"
-                max="${maxAttr}"
+                min="${minPromptAttr}"
+                max="${maxPromptAttr}"
                 step="1"
                 value="${escapeHtml(valStr)}"
                 placeholder="${escapeHtml(config.placeholder || '请输入天数')}"
@@ -10359,7 +10932,11 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
               resolve,
               cancelValue: config.cancelValue !== undefined ? config.cancelValue : null,
               buttons,
-              mode: config.mode || 'default'
+              mode: config.mode || 'default',
+              min: minPromptAttr,
+              max: maxPromptAttr,
+              enforceMax: !!config.enforceMax,
+              invalidMsg: config.invalidMsg || ''
             };
 
             setTimeout(() => {
@@ -10394,8 +10971,11 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             return;
           }
           const num = parseInt(String(inp.value || '').trim(), 10);
-          if (isNaN(num) || num <= 0) {
-            notify('请输入大于 0 的有效正整数天数');
+          const minVal = activeAppDialog && Number.isFinite(activeAppDialog.min) ? activeAppDialog.min : 1;
+          const maxVal = activeAppDialog && Number.isFinite(activeAppDialog.max) ? activeAppDialog.max : Infinity;
+          const enforceMax = !!(activeAppDialog && activeAppDialog.enforceMax);
+          if (isNaN(num) || num < minVal || (enforceMax && num > maxVal)) {
+            notify((activeAppDialog && activeAppDialog.invalidMsg) || '请输入大于 0 的有效正整数天数');
             inp.focus();
             return;
           }
@@ -10489,6 +11069,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         }
 
         function appPromptNumber(options = {}) {
+          const primaryBtnCls = options.tone === 'danger' ? 'btn danger' : 'btn primary';
           return openAppDialog({
             title: options.title || '请输入数值',
             highlightName: options.highlightName,
@@ -10502,11 +11083,13 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             placeholder: options.placeholder,
             min: options.min,
             max: options.max,
+            enforceMax: !!options.enforceMax,
+            invalidMsg: options.invalidMsg || '',
             presets: options.presets,
             cancelValue: null,
             buttons: [
               { label: options.cancelText || '取消', value: null, className: 'btn secondary' },
-              { label: options.confirmText || '确定', action: 'submitPrompt', className: 'btn primary' }
+              { label: options.confirmText || '确定', action: 'submitPrompt', className: primaryBtnCls }
             ]
           });
         }
@@ -10516,7 +11099,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         // ==========================================
         function exportDataToCSV() {
           if (state.products.length === 0) return notify('暂无物品数据可导出');
-          const headers = ['编号', '物品名称', '类型', '生产日期', '保质天数', '开封状态', '开封日期', '购买日期', '过期时间', '剩余天数', '状态', '存放位置', '记录人', '备注'];
+          const headers = ['编号', '物品名称', '类型', '生产日期', '保质天数', '开封状态', '开封日期', '购买日期', '过期时间', '剩余天数', '状态', '存放位置', '记录人', '备注', '数量'];
           const rows = state.products.map(p => {
             const s = calculateStatus(p.produceDate, p.shelfLife, p.purchaseDate, {
               isOpened: p.isOpened,
@@ -10537,7 +11120,8 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
               s.text,
               p.storageLocation || '',
               p.recorder || '',
-              p.note || ''
+              p.note || '',
+              normalizeQuantity(p.quantity, 1)
             ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
           });
 
@@ -10601,6 +11185,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
               const idxLoc = findIdx(['存放位置', '位置', '地点', 'location']);
               const idxRecorder = findIdx(['记录人', '录入人', 'user', 'recorder']);
               const idxNote = findIdx(['备注', '说明', 'note']);
+              const idxQuantity = findIdx(['数量', '件数', 'qty', 'quantity']);
 
               let count = 0;
               for (let i = 1; i < lines.length; i++) {
@@ -10618,11 +11203,14 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
                   if (matchDays) openedShelfLife = parseInt(matchDays[1], 10);
                 }
 
+                const rawQty = idxQuantity !== -1 ? cols[idxQuantity] : (cols.length >= 15 ? cols[14] : 1);
+
                 const item = {
                   id: 'import-' + Date.now() + '-' + count,
                   code: (idxCode !== -1 ? cols[idxCode] : cols[0]) || String(1000 + count),
                   name,
                   type1: normalizeCategoryKey((idxType !== -1 ? cols[idxType] : cols[2]) || '食品'),
+                  quantity: normalizeQuantity(rawQty, 1),
                   produceDate: (idxProduce !== -1 ? cols[idxProduce] : cols[3]) || getTodayString(),
                   shelfLife: parseInt((idxLife !== -1 ? cols[idxLife] : cols[4]), 10) || 30,
                   isOpened,
@@ -10694,6 +11282,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             productId: String(raw.productId || ''),
             name,
             type1: String(raw.type1 || '食品'),
+            quantity: normalizeQuantity(raw.quantity, 1),
             action: raw.action === 'wasted' ? 'wasted' : 'consumed',
             date: String(raw.date || ''),
             createdAt: getHistoryItemTimestamp(raw),
@@ -10871,6 +11460,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             productId: item.id,
             name: item.name,
             type1: item.type1 || '食品',
+            quantity: normalizeQuantity(item.quantity, 1),
             action,
             date: getTodayString(),
             createdAt: nowTs,
@@ -10889,8 +11479,8 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
 
         function getHallOfFameStats(filteredList) {
           const list = filteredList || loadHistory();
-          const consumed = list.filter(h => h.action === 'consumed').length;
-          const wasted = list.filter(h => h.action === 'wasted').length;
+          const consumed = list.filter(h => h.action === 'consumed').reduce((sum, h) => sum + normalizeQuantity(h.quantity, 1), 0);
+          const wasted = list.filter(h => h.action === 'wasted').reduce((sum, h) => sum + normalizeQuantity(h.quantity, 1), 0);
           const total = consumed + wasted;
           const rate = total > 0 ? Math.round((consumed / total) * 100) : 100;
 
@@ -10999,7 +11589,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             const catCounts = {};
             scopedList.forEach(h => {
               const catKey = resolveCategoryKey(h.type1);
-              catCounts[catKey] = (catCounts[catKey] || 0) + 1;
+              catCounts[catKey] = (catCounts[catKey] || 0) + normalizeQuantity(h.quantity, 1);
             });
             const entries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
             const maxCat = Math.max(1, ...entries.map(e => e[1]));
@@ -11028,8 +11618,9 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             if (!(h.date || '').startsWith(trendYear)) return;
             const mIdx = parseInt(h.date.slice(5, 7), 10) - 1;
             if (mIdx >= 0 && mIdx < 12) {
-              if (h.action === 'consumed') usedBins[mIdx]++;
-              else wasteBins[mIdx]++;
+              const hQty = normalizeQuantity(h.quantity, 1);
+              if (h.action === 'consumed') usedBins[mIdx] += hQty;
+              else wasteBins[mIdx] += hQty;
             }
           });
           const maxBin = Math.max(1, ...usedBins, ...wasteBins);
@@ -11064,6 +11655,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
               timelineBox.innerHTML = scopedList.slice(0, 40).map(h => {
                 const isConsumed = h.action === 'consumed';
                 const meta = getCategoryMeta(h.type1);
+                const hQty = normalizeQuantity(h.quantity, 1);
                 const tagBadge = isConsumed
                   ? (h.statusKey === 'near' ? '<span style="color:var(--muted); font-weight:400;">[压哨消灭]</span>' : '<span style="color:var(--muted); font-weight:400;">[光盘成功]</span>')
                   : '<span style="color:var(--muted); font-weight:400;">[过期清理]</span>';
@@ -11075,6 +11667,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                       <span class="status-badge ${isConsumed ? 'fresh' : 'expired'}">${isConsumed ? '光盘' : '报废'}</span>
                       <strong style="color:var(--navy);">${escapeHtml(h.name)}</strong>
+                      ${hQty > 1 ? `<span class="badge-qty" style="margin-left:0;">×${hQty}</span>` : ''}
                       <span style="color:var(--muted); font-size:11px;">(${escapeHtml(meta.label)})</span>
                     </div>
                     <div style="font-size:11px; color:var(--muted); margin-top:3px;">
@@ -11083,7 +11676,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
                   </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:11px; color:var(--muted); font-weight:400;">${isConsumed ? '+1 粮食拯救' : '产生损耗'}</span>
+                  <span style="font-size:11px; color:var(--muted); font-weight:400;">${isConsumed ? `+${hQty} 粮食拯救` : (hQty > 1 ? `损耗 ${hQty} 件` : '产生损耗')}</span>
                   <button type="button" class="row-btn" onclick="restoreFromHistory('${h.id}')" title="撤回这条记录并将物品放回库存">
                     ${svgIcon('icon-undo')} 撤回
                   </button>
@@ -11101,24 +11694,35 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
           if (!target) return;
           if (!(await ensureDatasetConnectedForWrite('撤回商品至云端'))) return;
 
-          const restoredItem = {
-            id: target.productId || ('item-' + Date.now()),
-            name: target.name,
-            type1: resolveCategoryKey(target.type1),
-            produceDate: target.produceDate || getTodayString(),
-            shelfLife: parseInt(target.shelfLife, 10) || 30,
-            purchaseDate: target.purchaseDate || '',
-            expireDate: '',
-            storageLocation: target.storageLocation || '',
-            code: target.code || String(Math.floor(1000 + Math.random() * 9000)),
-            note: target.note || '',
-            isOpened: false,
-            openedDate: '',
-            openedShelfLife: 0,
-            recorder: target.recorder || '肉大王'
-          };
-
-          const ok = await persistProduct(restoredItem, true);
+          const restoreQty = normalizeQuantity(target.quantity, 1);
+          const existingActive = target.productId ? state.products.find(p => p.id === target.productId) : null;
+          let ok = false;
+          if (existingActive) {
+            const updatedItem = {
+              ...existingActive,
+              quantity: normalizeQuantity(existingActive.quantity, 1) + restoreQty
+            };
+            ok = await persistProduct(updatedItem, false);
+          } else {
+            const restoredItem = {
+              id: target.productId || ('item-' + Date.now()),
+              name: target.name,
+              type1: resolveCategoryKey(target.type1),
+              quantity: restoreQty,
+              produceDate: target.produceDate || getTodayString(),
+              shelfLife: parseInt(target.shelfLife, 10) || 30,
+              purchaseDate: target.purchaseDate || '',
+              expireDate: '',
+              storageLocation: target.storageLocation || '',
+              code: target.code || String(Math.floor(1000 + Math.random() * 9000)),
+              note: target.note || '',
+              isOpened: false,
+              openedDate: '',
+              openedShelfLife: 0,
+              recorder: target.recorder || '肉大王'
+            };
+            ok = await persistProduct(restoredItem, true);
+          }
           if (!ok) return;
           saveHistory(loadHistory().filter(h => h.id !== historyId));
           const meta = loadHistoryMeta();
@@ -11128,7 +11732,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
           saveHistoryMeta(meta);
           renderApp();
           if (sbClient) enqueueHistoryCloudSync({ forcePush: true });
-          notify(`已将「${target.name}」撤回至云端库存！`);
+          notify(existingActive ? `已将 ${restoreQty} 件「${target.name}」撤回并加回库存！` : `已将「${target.name}」撤回至云端库存！`);
         }
 
         async function clearHistoryRecords() {
@@ -11302,6 +11906,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             ? await wasteProduct(id)
             : await consumeProduct(id, true);
           if (ok) {
+            if (chefVoiceState.isSpeaking) stopChefSpeech();
             triggerChefBroadcast(false);
           }
         }
@@ -11347,6 +11952,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             quickList.innerHTML = allAttentionItems.map(p => {
               const isExpired = p._stat.key === 'expired';
               const isNear = p._stat.key === 'near';
+              const qty = normalizeQuantity(p.quantity, 1);
               const badgeText = isExpired ? `已超期${Math.abs(p._stat.daysLeft)}天` : `剩${p._stat.daysLeft}天`;
               const cls = isExpired ? 'expired' : (isNear ? 'near' : 'aging');
               return `
@@ -11354,6 +11960,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
               <div style="display:flex; align-items:center; gap:7px; min-width:0;">
                 <span class="status-badge ${cls}">${isExpired ? '过期' : (isNear ? '临期' : '陈旧')}</span>
                 <span style="font-weight:400; color:var(--navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
+                ${qty > 1 ? `<span class="badge-qty" style="margin-left:0;">×${qty}</span>` : ''}
                 <span style="color:var(--muted); font-size:11px; flex:none;">(${badgeText})</span>
               </div>
               <div style="display:flex; gap:5px; flex:none;">
@@ -11419,11 +12026,15 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         async function callAiForChefAdvice(expiredList, nearList, staleList, activeConfig) {
           const ownerName = getCurrentAccountName();
 
+          const fmtQty = p => {
+            const q = normalizeQuantity(p.quantity, 1);
+            return q > 1 ? `×${q}` : '';
+          };
           const promptSystem = `你是家庭保鲜大厨兼私人食材管理顾问“大厨管家”。
 当前厨房与零食库存中有以下需要处置的食材：
-${expiredList.length > 0 ? `【已过期需报废】：${expiredList.map(p => `${p.name}（已超期${Math.abs(p._stat.daysLeft)}天）`).join('、')}` : '【已过期】：无'}
-${nearList.length > 0 ? `【紧急临期需消灭】：${nearList.map(p => `${p.name}（还剩${p._stat.daysLeft}天${p.isOpened ? '，已开封' : ''}）`).join('、')}` : '【紧急临期】：无'}
-${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.name}（还剩${p._stat.daysLeft}天）`).join('、')}` : '【存放较久陈旧】：无'}
+${expiredList.length > 0 ? `【已过期需报废】：${expiredList.map(p => `${p.name}${fmtQty(p)}（已超期${Math.abs(p._stat.daysLeft)}天）`).join('、')}` : '【已过期】：无'}
+${nearList.length > 0 ? `【紧急临期需消灭】：${nearList.map(p => `${p.name}${fmtQty(p)}（还剩${p._stat.daysLeft}天${p.isOpened ? '，已开封' : ''}）`).join('、')}` : '【紧急临期】：无'}
+${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.name}${fmtQty(p)}（还剩${p._stat.daysLeft}天）`).join('、')}` : '【存放较久陈旧】：无'}
 
 请为家庭主人“${ownerName}”给出一份生动有趣、口语化、适合直接用扬声器朗读播报的建议（字数严格控制在 120~170 字以内）：
 1. 严肃明确告诫过期的物品坚决丢弃报废，绝对不可食用；
@@ -11439,17 +12050,21 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
         }
 
         function generateLocalChefAdvice(expiredList, nearList, staleList) {
+          const withQty = p => {
+            const q = normalizeQuantity(p.quantity, 1);
+            return q > 1 ? `${p.name}（${q}件）` : p.name;
+          };
           let parts = [`报告${getCurrentAccountName()}！大厨管家为您盘点了今日重点食材。`];
           if (expiredList.length > 0) {
-            const names = expiredList.map(p => p.name).slice(0, 3).join('、');
+            const names = expiredList.map(withQty).slice(0, 3).join('、');
             parts.push(`首先，发现${names}${expiredList.length > 3 ? '等' : ''}已经超出保质期了，请务必果断清理报废，健康第一绝不能心疼！`);
           }
           if (nearList.length > 0) {
-            const names = nearList.map(p => p.name).slice(0, 3).join('、');
+            const names = nearList.map(withQty).slice(0, 3).join('、');
             parts.push(`重点提醒：${names}已经进入紧急临期阶段！建议您今天优先把它们消灭，做一顿快手混搭料理或作为加餐。`);
           }
           if (staleList.length > 0) {
-            const names = staleList.map(p => p.name).slice(0, 2).join('、');
+            const names = staleList.map(withQty).slice(0, 2).join('、');
             parts.push(`另外，${names}也存放了一段时间，近期别忘了安排上餐桌。`);
           }
           parts.push('珍惜每一份粮食，祝您今天用餐愉快！');
