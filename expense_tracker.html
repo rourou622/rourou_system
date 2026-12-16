@@ -861,8 +861,8 @@
     }
     .stat-card-compact.theme-red #dashMomGrowth {
       background: rgba(40, 47, 69, 0.7) !important;
-      color: #deb16a !important;
-      border: 1px solid #78718d !important;
+      color: #deb16a;
+      border: 1px solid #78718d;
     }
 
     /* 卡片2: 本月结余 */
@@ -874,22 +874,22 @@
       color: #c8b9cb !important;
     }
     .stat-card-compact.theme-green #dashMonthBalance {
-      color: #a3c9a8 !important;
+      color: #a3c9a8;
     }
     #cardBudgetProgressTrack {
       background: #252f43 !important;
       border: 1px solid #625e76 !important;
     }
     #cardBudgetProgressBar {
-      background-color: #deb16a !important;
+      background-color: #81c784;
     }
     #budgetUsageText, #budgetTotalText, #budgetTimeProgressText {
       color: #baadc4 !important;
     }
     #budgetPaceBadge {
-      background: #2e4438 !important;
-      color: #a3c9a8 !important;
-      border: 1px solid #486955 !important;
+      background: #2e4438;
+      color: #a3c9a8;
+      border: 1px solid #486955;
     }
 
     /* 卡片3: 日均消费 */
@@ -909,9 +909,9 @@
 
     /* 卡片4: 大额消费 */
     #cardLargeExpense {
-      background: #32394f !important;
-      border: 1px solid #78718d !important;
-      box-shadow: 4px 4px 0 #1b2437 !important;
+      background: #32394f;
+      border: 1px solid #78718d;
+      box-shadow: 4px 4px 0 #1b2437;
     }
     #cardLargeExpense .card-title {
       color: #c8b9cb !important;
@@ -974,12 +974,12 @@
       border-color: #9c7a88 !important;
     }
     #dashWasteValue {
-      color: #e6bd82 !important;
+      color: #e6bd82;
     }
     #dashWasteTrendValue {
-      background: #5d4650 !important;
-      color: #e6bd82 !important;
-      border: 1px solid #8d6b79 !important;
+      background: #5d4650;
+      color: #e6bd82;
+      border: 1px solid #8d6b79;
     }
     #dashWasteSubText {
       color: #c7b3be !important;
@@ -1074,7 +1074,7 @@
       background: #252f43 !important;
     }
     #progressText {
-      color: #f3e7d3 !important;
+      color: #f3e7d3;
       font-weight: 500 !important;
     }
 
@@ -3291,6 +3291,226 @@
       background: rgba(222, 177, 106, 0.1) !important;
     }
 
+    /* ========== 语义化状态配色与暗色组件兜底 ========== */
+    #dashMonthBalance.balance-positive { color: #81c784 !important; }
+    #dashMonthBalance.balance-negative { color: #ff8a8a !important; }
+
+    #cardBudgetProgressBar.bar-safe { background-color: #81c784 !important; }
+    #cardBudgetProgressBar.bar-fast { background-color: #deb16a !important; }
+    #cardBudgetProgressBar.bar-over { background-color: #ef7a7a !important; }
+
+    #budgetPaceBadge.pace-safe {
+      background: rgba(129, 199, 132, 0.2) !important;
+      color: #81c784 !important;
+      border: 1px solid rgba(129, 199, 132, 0.45) !important;
+    }
+    #budgetPaceBadge.pace-fast {
+      background: rgba(222, 177, 106, 0.2) !important;
+      color: #deb16a !important;
+      border: 1px solid rgba(222, 177, 106, 0.45) !important;
+    }
+    #budgetPaceBadge.pace-over {
+      background: rgba(239, 68, 68, 0.22) !important;
+      color: #ff9e9e !important;
+      border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    }
+
+    #dashMomGrowth.mom-up {
+      color: #ff9e9e !important;
+      border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    #dashMomGrowth.mom-down {
+      color: #81c784 !important;
+      border-color: rgba(129, 199, 132, 0.4) !important;
+    }
+    #dashMomGrowth.mom-flat {
+      color: #b8adc3 !important;
+      border-color: #78718d !important;
+    }
+
+    #cardLargeExpense.is-filtered {
+      background: #4a435e !important;
+      border: 1px solid #deb16a !important;
+      box-shadow: 0 0 0 2px rgba(222, 177, 106, 0.35) !important;
+    }
+
+    #dashWasteValue.waste-positive { color: #ff9e9e !important; }
+    #dashWasteValue.waste-zero { color: #f3e7d3 !important; }
+
+    #dashWasteTrendValue.trend-up {
+      background: rgba(239, 68, 68, 0.2) !important;
+      color: #ffb4b6 !important;
+      border: 1px solid rgba(239, 68, 68, 0.4) !important;
+    }
+    #dashWasteTrendValue.trend-down {
+      background: rgba(129, 199, 132, 0.2) !important;
+      color: #81c784 !important;
+      border: 1px solid rgba(129, 199, 132, 0.4) !important;
+    }
+    #dashWasteTrendValue.trend-pending {
+      background: rgba(222, 177, 106, 0.2) !important;
+      color: #deb16a !important;
+      border: 1px solid rgba(222, 177, 106, 0.4) !important;
+    }
+    #dashWasteTrendValue.trend-neutral {
+      background: #272d42 !important;
+      color: #c8b9cb !important;
+      border: 1px solid #586386 !important;
+    }
+
+    #progressText.text-safe { color: #f3e7d3 !important; }
+    #progressText.text-over { color: #ff9e9e !important; }
+
+    .quick-chip.income-chip.active {
+      background: rgba(129, 199, 132, 0.22) !important;
+      border-color: #81c784 !important;
+      color: #a5e6a8 !important;
+      box-shadow: 2px 2px 0 #1b2437 !important;
+    }
+
+    #addModal .category-grid.income-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 8px 4px !important;
+      padding: 4px 0 !important;
+    }
+    @media (max-width: 480px) {
+      #addModal .category-grid.income-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px 4px !important;
+      }
+    }
+
+    .waste-list-card {
+      background: #272d42;
+      border: 1px solid #586386;
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .waste-list-title {
+      font-weight: 700;
+      color: #f3e7d3;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .waste-list-date {
+      font-weight: 400;
+      color: #b8adc3;
+      font-size: 0.86rem;
+    }
+    .waste-list-sub {
+      color: #c8b9cb;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .waste-list-note-box {
+      background: rgba(222, 177, 106, 0.14);
+      border: 1px solid rgba(222, 177, 106, 0.35);
+      color: #f0d0a0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .waste-list-amount {
+      font-weight: 700;
+      color: #ff9e9e;
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+    .waste-list-edit-btn {
+      background: #353c54;
+      border: 1px solid #78718d;
+      color: #f3e7d3;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .waste-list-edit-btn:hover {
+      border-color: #deb16a;
+      color: #deb16a;
+    }
+
+    .retro-setup-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .retro-setup-link {
+      cursor: pointer;
+      color: #c8b9cb;
+      font-size: 0.85rem;
+      background: none;
+      border: none;
+      padding: 4px 6px;
+    }
+    .retro-setup-link:hover {
+      color: #deb16a;
+    }
+
+    .ai-sql-upgrade-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #586386;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #b8adc3;
+    }
+    .ai-sql-copy-btn {
+      background: #272d42;
+      border: 1px solid #78718d;
+      color: #deb16a;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ai-sql-copy-btn:hover {
+      background: #353c54;
+      border-color: #deb16a;
+    }
+
+    /* 修复月份/周选择器弹出层被下方卡片或图表遮挡的层叠上下文问题 */
+    .welcome-section {
+      position: relative;
+      z-index: 60;
+    }
+    .top-month-selector {
+      z-index: 60;
+    }
+    .cards-scroll-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+    .charts-section {
+      position: relative;
+      z-index: 30;
+    }
+    .charts-section > .chart-container:first-child {
+      position: relative;
+      z-index: 35;
+    }
+    .details-card {
+      position: relative;
+      z-index: 5;
+    }
+    .custom-month-popover {
+      z-index: 200 !important;
+    }
+
   </style>
 </head>
 
@@ -3361,7 +3581,7 @@
       <div class="user-info-box">
         <span id="currentUserDisplay" style="font-weight: 500; color: var(--primary);"></span>
         <span id="activeAiModelDisplay"
-          style="color: var(--text-sub); font-size: 0.8rem; background: #e0f2f1; color: #00796b; padding: 2px 8px; border-radius: 12px; font-weight: 500; display: inline-block;">🤖
+          style="font-size: 0.8rem; background: rgba(222, 177, 106, 0.16); color: #deb16a; border: 1px solid rgba(222, 177, 106, 0.35); padding: 2px 8px; border-radius: 12px; font-weight: 500; display: inline-block;">🤖
           加载中...</span>
         <button class="action-btn btn-light" onclick="openAiSettingsModal()"
           style="padding: 3px 10px; font-size: 0.8rem;">设置</button>
@@ -3461,7 +3681,7 @@
           <div class="card-main-val" id="dashLargeCount">--</div>
           <div class="card-sub-info" style="display: flex; justify-content: space-between; align-items: center;">
             <span id="dashLargeTotalText">共 ¥ 0.00</span>
-            <span id="dashLargeActionBadge" class="badge-unfiltered" onclick="toggleLargeExpenseFilter()">点击筛选 ›</span>
+            <span id="dashLargeActionBadge" class="badge-unfiltered">点击筛选 ›</span>
           </div>
         </div>
 
@@ -3730,6 +3950,10 @@
         <div id="aiSettingsListSection"></div>
         <button type="button" id="btnAddNewAiModel" class="btn-brown" style="width: 100%; margin-top: 10px;"
           onclick="showAiConfigForm(false)">+ 添加新模型</button>
+        <div class="ai-sql-upgrade-row">
+          <span>可选：在 Supabase 添加独立普通备注列（不执行亦可自动兼容）</span>
+          <button type="button" class="ai-sql-copy-btn" onclick="copyNoteColumnUpgradeSql()">📋 复制升级 SQL</button>
+        </div>
       </div>
 
       <!-- 表单区域 -->
@@ -4183,7 +4407,7 @@
       <div class="modal-drag-bar" onclick="closeDeleteConfirmModal()" title="点击关闭"></div>
       <div class="confirm-modal-header">
         <span style="font-size: 1.25rem;">♡</span>
-        <span style="font-weight: 700; font-size: 1.05rem; color: #1e293b;">轻轻确认一下</span>
+        <span style="font-weight: 700; font-size: 1.05rem; color: #f3e7d3;">轻轻确认一下</span>
       </div>
       <p class="confirm-modal-desc" id="deleteConfirmDesc">
         确定删除这笔账单吗？<br>删除后，统计数据也会同步更新。
@@ -4239,9 +4463,11 @@
         <button type="button" class="btn-polaroid-primary" onclick="startRetroSession()">
           <span>🎞️ 开启拍立得翻页复盘</span>
         </button>
-        <p style="text-align:center; margin-top:14px; cursor:pointer; color:#8c97b8; font-size:0.85rem;" onclick="closeRetroMode()">
-          暂不复盘，返回账本
-        </p>
+        <div class="retro-setup-links">
+          <button type="button" class="retro-setup-link" onclick="openWasteListModalFromRetro()">📋 查看往期反省清单</button>
+          <span style="color:#586386;">·</span>
+          <button type="button" class="retro-setup-link" onclick="closeRetroMode()">暂不复盘，返回账本</button>
+        </div>
       </div>
     </div>
 
@@ -4460,8 +4686,8 @@
       style="max-width: 600px; max-height: 80vh; display: flex; flex-direction: column; padding: 25px;">
       <div class="modal-header" style="align-items: center; margin-bottom: 10px; padding-bottom: 15px;">
         <div class="modal-title" style="flex:1;">🧐 浪费反省清单</div>
-        <select id="wasteMonthSelect" onchange="renderWasteList()"
-          style="width: 120px; height: 36px; padding: 0 10px; margin-right: 15px; border-radius: 8px; border: 1px solid #ddd;">
+        <select id="wasteMonthSelect" onchange="wasteListCurrentPage = 1; renderWasteList()"
+          style="min-width: 150px; max-width: 240px; width: auto; height: 36px; padding: 0 10px; margin-right: 12px; border-radius: 8px; border: 1px solid #78718d; background: #272d42; color: #f3e7d3;">
           <!-- JS Populate -->
         </select>
         <button
@@ -4541,7 +4767,15 @@
 
     // 支出与收入类型定义
     const EXPENSE_TYPES = ['吃', '喝', '交通', '话费', '购物', '游戏', '充值', '电水费', '宠物', '其他'];
-    const INCOME_TYPES = ['工资', '红包', '其他收入', '奖金', '兼职', '理财', '生活费', '退款', '报销'];
+    const INCOME_TYPES = ['工资', '红包', '中奖', '理财', '兼职', '报销', '奖金', '生活费', '退款', '其他收入'];
+
+    // 统一获取本地 YYYY-MM-DD 日期字符串，避免 UTC 跨零点偏移
+    function getLocalDateStr(dt = new Date()) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     // 账期与统计月份统一计算 (账期按5号到次月4号划归)
     function computeStatMonth(dateStr) {
@@ -4563,17 +4797,26 @@
       return `${y}-${String(m).padStart(2, '0')}`;
     }
 
-    // 全局统一收入判定：凡符合收入白名单或包含"收入"字样、且非明确支出项，均精准识别为收入
+    // 全局统一收入判定：凡符合收入白名单或包含"收入/中奖/彩票"字样、且非明确支出项，均精准识别为收入
     function isRecordIncome(item) {
       if (!item) return false;
       if (item.category === 'income') return true;
       const t1 = String(item.type1 || '').trim();
-      const explicitExpense = ['吃', '喝', '交通', '购物', '日用', '买菜', '娱乐', '房租', '电水费', '话费', '医疗', '旅行', '宠物', '汽车', '运动', '数码', '服饰', '美妆', '家电', '其他', '其他支出'];
+      const explicitExpense = ['吃', '喝', '交通', '购物', '游戏', '充值', '日用', '买菜', '娱乐', '房租', '电水费', '话费', '医疗', '旅行', '宠物', '汽车', '运动', '数码', '服饰', '美妆', '家电', '其他', '其他支出'];
       if (explicitExpense.includes(t1)) return false;
-      if (INCOME_TYPES.includes(t1) || t1.includes('收入') || t1 === '工资' || t1 === '红包' || t1 === '奖金' || t1 === '兼职' || t1 === '理财' || t1 === '生活费' || t1 === '退款' || t1 === '报销') {
+      if (INCOME_TYPES.includes(t1) || t1.includes('收入') || t1.includes('中奖') || t1.includes('彩票') || t1 === '工资' || t1 === '红包' || t1 === '中奖' || t1 === '奖金' || t1 === '兼职' || t1 === '理财' || t1 === '生活费' || t1 === '退款' || t1 === '报销') {
         return true;
       }
       return false;
+    }
+
+    function normalizeIncomeCategory(cat) {
+      const val = String(cat || '').trim();
+      if (!val || val === '其他' || val === '其他收入') return '其他收入';
+      if (val.includes('彩票') || val.includes('中奖')) return '中奖';
+      if (PIXEL_INCOME_CATEGORIES.some(c => c.name === val)) return val;
+      if (INCOME_TYPES.includes(val)) return val;
+      return '其他收入';
     }
 
     // 全局记录归一化：彻底修补缓存、备份与云端数据缺失 category 或误标的问题
@@ -4585,6 +4828,8 @@
         e.isReviewed = true;
         e.wasteAmount = 0;
       }
+      e.note = e.note || '';
+      e.wasteNote = e.wasteNote || '';
       if (!e.statMonth && e.date) {
         e.statMonth = computeStatMonth(e.date);
       }
@@ -4603,15 +4848,14 @@
       "猫大王": { bg: '#373552', text: '#c8b9cb', border: '1px solid #5a577d' },
       "rourou622": { bg: '#4a3f32', text: '#e6bd73', border: '1px solid #6e5c45' },
       "hundun": { bg: '#373552', text: '#c8b9cb', border: '1px solid #5a577d' },
+      "其他": { bg: '#2d3348', text: '#b8adc3', border: '1px solid #4f5878' },
       "其它": { bg: '#2d3348', text: '#b8adc3', border: '1px solid #4f5878' }
     };
     // 数据库所有者真实 ID 映射（已纠正 2860bc51 笔误）
     const OWNER_ID_MAP = {
       "69295c3705564e312860bc51": "猫大王",
       "69324098171b217b0ee0bebb": "肉大王",
-      "69295c3705564e312660bc51": "猫大王",
-      // 向后兼容旧错位 ID
-      "69295c3705564e312860bc51": "猫大王"
+      "69295c3705564e312660bc51": "猫大王"
     };
     const NAME_TO_OWNER_ID = {
       "肉大王": "69324098171b217b0ee0bebb",
@@ -4638,6 +4882,7 @@
       pet: 'M8 12c-4 3-4 8 0 8 2 0 2-1 4-1s2 1 4 1c4 0 4-5 0-8-3-3-5-3-8 0ZM6 6c2 4-2 6-3 2-1-4 2-6 3-2Zm6-3c1 4-3 5-4 1-1-4 3-5 4-1Zm5 1c-1 4-5 3-4-1 1-4 5-3 4 1Zm4 4c-1 4-5 2-3-2 1-4 4-2 3 2Z',
       phone: 'M7 2h10v20H7ZM7 5h10m-10 13h10m-6 2h2',
       water: 'M12 2S4 11 4 15a8 8 0 0 0 16 0c0-4-8-13-8-13ZM8 14c-1 3 1 5 3 5',
+      utility: 'M12 2S4 11 4 15a8 8 0 0 0 16 0c0-4-8-13-8-13ZM8 14c-1 3 1 5 3 5',
       game: 'M7 7h10c4 0 6 11 3 12-2 1-4-3-5-3H9c-1 0-3 4-5 3C1 18 3 7 7 7ZM6 11v4m-2-2h4m8-2h.1m2 3h.1M10 7V4h4',
       recharge: 'M4 5h16v15H4ZM4 9h16m-9 3v5m-2-3h4',
       other: 'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
@@ -4648,8 +4893,12 @@
       camera: 'M8 5 9 2h6l1 3h5v16H3V5Zm9 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
       salary: 'M3 7h18v14H3ZM8 7V3h8v4M3 12c6 3 12 3 18 0m-10 1v3h2v-3',
       bonus: 'm12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',
+      lottery: 'm12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',
       parttime: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3-10v12',
       financial: 'm3 17 6-6 4 4 8-8m0 0v5m0-5h-5',
+      finance: 'm3 17 6-6 4 4 8-8m0 0v5m0-5h-5',
+      reimburse: 'M6 2h12v20l-3-2-3 2-3-2-3 2V2Zm4 6h4m-4 4h4m-4 4h2',
+      otherincome: 'M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm0 4v10m-3-7h4.5a2 2 0 0 1 0 4H9m0 0h5',
       redpacket: 'M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-5 5 8 15 8 15S25 10 20 5Z'
     };
 
@@ -4668,9 +4917,10 @@
 
     const PIXEL_INCOME_CATEGORIES = [
       { name: '工资', displayName: '工资', icon: 'salary', color: '#81c784', bg: 'rgba(129, 199, 132, 0.16)', ink: '#81c784' },
+      { name: '红包', displayName: '红包', icon: 'redpacket', color: '#f09a63', bg: 'rgba(240, 154, 99, 0.16)', ink: '#f09a63' },
+      { name: '中奖', displayName: '中奖', icon: 'lottery', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)', ink: '#fbbf24' },
       { name: '理财', displayName: '理财', icon: 'finance', color: '#deb16a', bg: 'rgba(222, 177, 106, 0.16)', ink: '#deb16a' },
       { name: '兼职', displayName: '兼职', icon: 'parttime', color: '#64b5f6', bg: 'rgba(100, 181, 246, 0.16)', ink: '#64b5f6' },
-      { name: '红包', displayName: '红包', icon: 'redpacket', color: '#f09a63', bg: 'rgba(240, 154, 99, 0.16)', ink: '#f09a63' },
       { name: '报销', displayName: '报销', icon: 'reimburse', color: '#4dd0e1', bg: 'rgba(77, 208, 225, 0.16)', ink: '#4dd0e1' },
       { name: '其他收入', displayName: '其他', icon: 'otherincome', color: '#ba68c8', bg: 'rgba(186, 104, 200, 0.16)', ink: '#ba68c8' }
     ];
@@ -4709,21 +4959,32 @@
     let isSyncing = false;
 
     const MODAL_CATEGORY_OPTIONS = ['全部', '吃', '喝', '购物', '交通', '宠物', '话费', '电水费', '游戏', '充值', '其他'];
-    const MODAL_INCOME_OPTIONS = ['全部', '工资', '红包', '其他'];
+    const MODAL_INCOME_OPTIONS = ['全部', '工资', '红包', '中奖', '理财', '兼职', '报销', '其他收入'];
     const QUICK_CATEGORIES = ['全部', '吃', '喝', '购物', '交通', '其他'];
     const CACHE_KEY_EXPENSES = 'sb_cached_expenses';
 
-    // 记录 Supabase 表中已知不存在的列，持久化至 localStorage 避免新标签页重复触发 400 报错和网络往返重试耗时
-    const unsupportedDbColumns = new Set(
-      JSON.parse(localStorage.getItem('sb_unsupported_cols') || '[]')
-    );
+    // 仅在当前页面会话期间记录缺失列，避免以后加完数据库列后被 localStorage 永久跳过
+    const unsupportedDbColumns = new Set();
+    try { localStorage.removeItem('sb_unsupported_cols'); } catch (e) {}
+    let localMutationVersion = 0;
+    function bumpMutationVersion() { localMutationVersion++; }
 
     function markColumnUnsupported(col) {
       if (!col) return;
       unsupportedDbColumns.add(col);
-      try {
-        localStorage.setItem('sb_unsupported_cols', JSON.stringify(Array.from(unsupportedDbColumns)));
-      } catch (e) {}
+    }
+
+    function copyNoteColumnUpgradeSql() {
+      const sql = `alter table ${SUPABASE_TABLE} add column if not exists note text default '';`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sql).then(() => {
+          showGlobalToast('📋 升级 SQL 已复制！到 Supabase SQL Editor 粘贴执行即可（不执行也能兼容用）', 3600);
+        }).catch(() => {
+          prompt('请复制以下 SQL 到 Supabase SQL Editor 执行：', sql);
+        });
+      } else {
+        prompt('请复制以下 SQL 到 Supabase SQL Editor 执行：', sql);
+      }
     }
 
     let globalToastTimer = null;
@@ -4792,7 +5053,9 @@
       wasteOnly: false
     };
 
-    function getUserColor(username) { return USER_COLOR_MAP[username] || USER_COLOR_MAP["其他"]; }
+    function getUserColor(username) {
+      return USER_COLOR_MAP[username] || USER_COLOR_MAP["其他"] || USER_COLOR_MAP["其它"];
+    }
     function checkAppConfig() {
       const url = localStorage.getItem('sb_url');
       const key = localStorage.getItem('sb_key');
@@ -4835,7 +5098,7 @@
     }
     function saveExpensesToCache(expenses) {
       try {
-        if (Array.isArray(expenses) && expenses.length > 0) {
+        if (Array.isArray(expenses)) {
           localStorage.setItem(CACHE_KEY_EXPENSES, JSON.stringify(expenses));
         }
       } catch (e) {
@@ -4846,9 +5109,14 @@
     async function syncExpensesFromCloud() {
       if (isSyncing || !sbClient || !currentUser) return;
       isSyncing = true;
+      const startVer = localMutationVersion;
       try {
         const fresh = await getExpenses();
-        if (fresh && fresh.length > 0) {
+        if (localMutationVersion !== startVer) {
+          console.log('检测到本地已有更新，跳过后台同步覆盖');
+          return;
+        }
+        if (Array.isArray(fresh)) {
           allExpenses = fresh.map(normalizeRecord);
           saveExpensesToCache(allExpenses);
           renderExpenses();
@@ -4890,9 +5158,13 @@
 
       // 2. 如果无缓存，直接加载数据并渲染；若有缓存，后台静默同步
       if (!hasCachedData) {
-        allExpenses = (await getExpenses()).map(normalizeRecord);
-        if (allExpenses.length > 0) {
+        try {
+          allExpenses = (await getExpenses()).map(normalizeRecord);
           saveExpensesToCache(allExpenses);
+        } catch (e) {
+          console.warn('云端拉取失败:', e);
+          showGlobalToast('⚠️ 数据加载失败，请检查网络或 Supabase 配置', 3500);
+          allExpenses = [];
         }
         renderExpenses();
       } else {
@@ -4942,13 +5214,31 @@
       });
     }
 
+    function closeModalByOverlayId(id) {
+      if (id === 'addModal') closeAddModal();
+      else if (id === 'editNoteOverlay') closeEditNote();
+      else if (id === 'filterModal') closeFilterModal();
+      else if (id === 'budgetModal') closeBudgetModal();
+      else if (id === 'deleteConfirmModal') closeDeleteConfirmModal();
+      else if (id === 'recordDetailModal') closeRecordDetailModal();
+      else if (id === 'wasteListModal') closeWasteListModal();
+      else if (id === 'aiSettingsModal') closeAiSettingsModal();
+      else {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      }
+    }
+
+    let _modalInteractionsInit = false;
     // --- 模态框通用交互增强：点击背景遮罩关闭、ESC关闭、移动端触摸下拉拖动关闭 ---
     function initModalInteractions() {
+      if (_modalInteractionsInit) return;
+      _modalInteractionsInit = true;
       // 1. 点击背景遮罩层自动关闭对应模态框
       document.querySelectorAll('.modal-overlay').forEach(overlay => {
         overlay.addEventListener('click', (e) => {
           if (e.target === overlay) {
-            overlay.classList.remove('active');
+            closeModalByOverlayId(overlay.id);
           }
         });
       });
@@ -4956,7 +5246,7 @@
       // 2. ESC 键关闭所有打开的模态框
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+          document.querySelectorAll('.modal-overlay.active').forEach(m => closeModalByOverlayId(m.id));
         }
       });
 
@@ -4995,7 +5285,7 @@
           if (diffY > 75) {
             modal.style.transform = 'translateY(100%)';
             setTimeout(() => {
-              overlay.classList.remove('active');
+              closeModalByOverlayId(overlay.id);
               modal.style.transform = '';
             }, 200);
           } else {
@@ -5057,9 +5347,11 @@
       }
     }
 
+    let _mobileNavScrollInit = false;
     // 滚动时智能联动底部导航的高亮项
     function initMobileNavScrollObserver() {
-      if (typeof window === 'undefined') return;
+      if (typeof window === 'undefined' || _mobileNavScrollInit) return;
+      _mobileNavScrollInit = true;
       let scrollTimer = null;
       window.addEventListener('scroll', () => {
         if (scrollTimer) return;
@@ -5081,38 +5373,28 @@
       const card = document.getElementById('cardLargeExpense');
       const badge = document.getElementById('dashLargeActionBadge');
       if (isLargeOnlyFilter) {
-        if (card) {
-          card.style.borderColor = '#deb16a';
-          card.style.background = '#4a435e';
-          card.style.boxShadow = '0 0 0 2px rgba(222, 177, 106, 0.35)';
-        }
+        if (card) card.classList.add('is-filtered');
         if (badge) {
           badge.className = 'badge-filtered';
           badge.textContent = '已筛选大额 ✕';
-          badge.style.background = '#deb16a';
-          badge.style.color = '#1a1e2d';
-          badge.style.border = '1px solid #f3cb87';
         }
       } else {
-        if (card) {
-          card.style.borderColor = '#78718d';
-          card.style.background = '#32394f';
-          card.style.boxShadow = '4px 4px 0 #1b2437';
-        }
+        if (card) card.classList.remove('is-filtered');
         if (badge) {
           badge.className = 'badge-unfiltered';
           badge.textContent = '点击筛选 ›';
-          badge.style.background = '#272d42';
-          badge.style.color = '#deb16a';
-          badge.style.border = '1px solid #586386';
         }
       }
     }
 
     function toggleLargeExpenseFilter() {
       isLargeOnlyFilter = !isLargeOnlyFilter;
+      if (isLargeOnlyFilter && currentRecordCategory === 'income') {
+        currentRecordCategory = 'all';
+      }
       updateLargeExpenseCardUI();
       updateFilterActiveBadge();
+      renderQuickCategoryChips();
       currentPage = 1;
       renderExpenses();
     }
@@ -5157,6 +5439,8 @@
       localStorage.removeItem('sb_url');
       localStorage.removeItem('sb_key');
       localStorage.removeItem('sb_current_user');
+      localStorage.removeItem(CACHE_KEY_EXPENSES);
+      localStorage.removeItem('sb_unsupported_cols');
       localStorage.removeItem('lc_ai_key');
       localStorage.removeItem('lc_ai_model');
       localStorage.removeItem('lc_ai_endpoint');
@@ -5285,7 +5569,7 @@
       const memberList = ['全部', ...(existingMembers.length > 0 ? existingMembers : ['肉大王', '猫大王'])];
       grid.innerHTML = memberList.map(m => {
         const isAct = (modalDraft.member === m) || (!modalDraft.member && m === '全部');
-        return `<button type="button" class="filter-chip-btn ${isAct ? 'active' : ''}" onclick="setModalMember('${m}')">${m}</button>`;
+        return `<button type="button" class="filter-chip-btn ${isAct ? 'active' : ''}" onclick="setModalMember('${escapeAttr(m)}')">${escapeHtml(m)}</button>`;
       }).join('');
     }
 
@@ -5365,15 +5649,37 @@
     function renderQuickCategoryChips() {
       const container = document.getElementById('diaryQuickChips');
       if (!container) return;
-      const isAll = activeSelectedTypes.includes('全部') || activeSelectedTypes.includes('全部类型') || activeSelectedTypes.length === 0;
-      container.innerHTML = QUICK_CATEGORIES.map(cat => {
-        const isCatActive = isAll ? (cat === '全部') : activeSelectedTypes.includes(cat);
+      const isIncomeMode = (currentRecordCategory === 'income');
+      const isAll = !isIncomeMode && (activeSelectedTypes.includes('全部') || activeSelectedTypes.includes('全部类型') || activeSelectedTypes.length === 0);
+      const chipsHtml = QUICK_CATEGORIES.map(cat => {
+        const isCatActive = isIncomeMode ? false : (isAll ? (cat === '全部') : activeSelectedTypes.includes(cat));
         const label = cat === '吃' ? '吃吃' : (cat === '喝' ? '喝喝' : cat);
         return `<button type="button" class="quick-chip ${isCatActive ? 'active' : ''}" onclick="selectQuickCategory('${cat}')">${label}</button>`;
       }).join('');
+      const incomeChipHtml = `<button type="button" class="quick-chip income-chip ${isIncomeMode ? 'active' : ''}" onclick="selectQuickIncomeChip()">收入</button>`;
+      container.innerHTML = chipsHtml + incomeChipHtml;
+    }
+
+    function selectQuickIncomeChip() {
+      if (currentRecordCategory === 'income') {
+        currentRecordCategory = 'all';
+      } else {
+        currentRecordCategory = 'income';
+        activeSelectedTypes = ['全部'];
+        isLargeOnlyFilter = false;
+        isWasteOnlyFilter = false;
+        updateLargeExpenseCardUI();
+      }
+      currentPage = 1;
+      renderQuickCategoryChips();
+      updateFilterActiveBadge();
+      renderExpenses({ skipDashboard: true, skipBarChart: true });
     }
 
     function selectQuickCategory(cat) {
+      if (currentRecordCategory === 'income') {
+        currentRecordCategory = 'all';
+      }
       if (cat === '全部') {
         activeSelectedTypes = ['全部'];
       } else {
@@ -5391,7 +5697,7 @@
       currentPage = 1;
       renderQuickCategoryChips();
       updateFilterActiveBadge();
-      renderExpenses();
+      renderExpenses({ skipDashboard: true, skipBarChart: true });
     }
 
     function toggleSortOrder() {
@@ -5401,12 +5707,16 @@
         badge.textContent = currentSortDesc ? '按时间倒序' : '按时间正序';
       }
       currentPage = 1;
-      renderExpenses();
+      renderExpenses({ skipDashboard: true, skipBarChart: true });
     }
 
+    let _diarySearchTimer = null;
     function handleDiarySearch() {
       currentPage = 1;
-      renderExpenses();
+      clearTimeout(_diarySearchTimer);
+      _diarySearchTimer = setTimeout(() => {
+        renderExpenses({ skipDashboard: true, skipBarChart: true });
+      }, 200);
     }
 
     function updateDiarySummary() {
@@ -5421,9 +5731,14 @@
           expenseSum += (Number(e.amount) || 0);
         }
       });
-      let text = `共 ${filteredExpenses.length} 笔 · 支出 ¥${formatMoney(expenseSum)}`;
-      if (incomeSum > 0) {
-        text += ` · 收入 ¥${formatMoney(incomeSum)}`;
+      let text = '';
+      if (currentRecordCategory === 'income' || (expenseSum === 0 && incomeSum > 0)) {
+        text = `共 ${filteredExpenses.length} 笔 · 收入 ¥${formatMoney(incomeSum)}`;
+      } else {
+        text = `共 ${filteredExpenses.length} 笔 · 支出 ¥${formatMoney(expenseSum)}`;
+        if (incomeSum > 0) {
+          text += ` · 收入 ¥${formatMoney(incomeSum)}`;
+        }
       }
       summaryEl.textContent = text;
     }
@@ -5458,78 +5773,82 @@
     // ========== 4. 数据获取与处理 ==========
     async function getExpenses() {
       if (!sbClient || !currentUser) return [];
-      try {
-        const batchSize = 1000;
-        // 并发拉取前两个区间 (0-999 与 1000-1999)，覆盖前 2000 条数据
-        const [res1, res2] = await Promise.all([
-          sbClient
+      const batchSize = 1000;
+      // 并发拉取前两个区间 (0-999 与 1000-1999)，覆盖前 2000 条数据
+      const [res1, res2] = await Promise.all([
+        sbClient
+          .from(SUPABASE_TABLE)
+          .select('*')
+          .eq('family_id', MY_FAMILY_ID)
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .range(0, batchSize - 1),
+        sbClient
+          .from(SUPABASE_TABLE)
+          .select('*')
+          .eq('family_id', MY_FAMILY_ID)
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .range(batchSize, batchSize * 2 - 1)
+      ]);
+
+      if (res1.error) throw res1.error;
+      if (res2.error) throw res2.error;
+
+      let allData = [];
+      if (res1.data) allData = allData.concat(res1.data);
+      if (res2.data) allData = allData.concat(res2.data);
+
+      // 如果未来超过 2000 条，继续顺序拉取多余部分
+      if (res2.data && res2.data.length === batchSize) {
+        let from = batchSize * 2;
+        while (true) {
+          const { data, error } = await sbClient
             .from(SUPABASE_TABLE)
             .select('*')
             .eq('family_id', MY_FAMILY_ID)
             .order('date', { ascending: false })
             .order('created_at', { ascending: false })
-            .range(0, batchSize - 1),
-          sbClient
-            .from(SUPABASE_TABLE)
-            .select('*')
-            .eq('family_id', MY_FAMILY_ID)
-            .order('date', { ascending: false })
-            .order('created_at', { ascending: false })
-            .range(batchSize, batchSize * 2 - 1)
-        ]);
-
-        let allData = [];
-        if (res1.data) allData = allData.concat(res1.data);
-        if (res2.data) allData = allData.concat(res2.data);
-
-        // 如果未来超过 2000 条，继续顺序拉取多余部分
-        if (res2.data && res2.data.length === batchSize) {
-          let from = batchSize * 2;
-          while (true) {
-            const { data, error } = await sbClient
-              .from(SUPABASE_TABLE)
-              .select('*')
-              .eq('family_id', MY_FAMILY_ID)
-              .order('date', { ascending: false })
-              .order('created_at', { ascending: false })
-              .range(from, from + batchSize - 1);
-            if (error || !data || data.length === 0) break;
-            allData = allData.concat(data);
-            if (data.length < batchSize) break;
-            from += batchSize;
-          }
+            .range(from, from + batchSize - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          allData = allData.concat(data);
+          if (data.length < batchSize) break;
+          from += batchSize;
         }
-
-        return allData.map(row => {
-          const username = OWNER_ID_MAP[row.owner_id] || (row.owner_id ? (row.owner_id.startsWith('user_') ? row.owner_id.replace('user_', '') : row.owner_id) : '其他');
-          const isIncome = isRecordIncome(row);
-          return normalizeRecord({
-            id: row.id,
-            date: String(row.date),
-            type1: row.type1,
-            type2: row.type2 || '',
-            amount: parseFloat(row.amount) || 0,
-            statMonth: computeStatMonth(row.date),
-            username: username,
-            createdAt: row.created_at,
-            category: isIncome ? 'income' : 'expense',
-            wasteAmount: parseFloat(row.waste_amount) || 0,
-            wasteNote: row.waste_note || '',
-            isReviewed: isIncome ? true : (row.is_reviewed || false)
-          });
-        });
-      } catch (err) {
-        console.error(err);
-        return [];
       }
+
+      return allData.map(row => {
+        const username = OWNER_ID_MAP[row.owner_id] || (row.owner_id ? (row.owner_id.startsWith('user_') ? row.owner_id.replace('user_', '') : row.owner_id) : '其他');
+        const isIncome = isRecordIncome(row);
+        return normalizeRecord({
+          id: row.id,
+          date: String(row.date),
+          type1: row.type1,
+          type2: row.type2 || '',
+          amount: parseFloat(row.amount) || 0,
+          statMonth: computeStatMonth(row.date),
+          username: username,
+          createdAt: row.created_at,
+          category: isIncome ? 'income' : 'expense',
+          wasteAmount: parseFloat(row.waste_amount) || 0,
+          note: row.note || '',
+          wasteNote: row.waste_note || '',
+          isReviewed: isIncome ? true : (row.is_reviewed || false)
+        });
+      });
+    }
+
+    function getMemberFilteredExpenses() {
+      const memberVal = currentSelectedMember || (document.getElementById('memberFilter') ? document.getElementById('memberFilter').value : '');
+      if (memberVal && memberVal !== '全部') {
+        return allExpenses.filter(e => e.username === memberVal);
+      }
+      return allExpenses;
     }
 
     function getTimeFilteredExpenses() {
-      let temp = [...allExpenses];
-      const memberVal = currentSelectedMember || (document.getElementById('memberFilter') ? document.getElementById('memberFilter').value : '');
-      if (memberVal && memberVal !== '全部') {
-        temp = temp.filter(e => e.username === memberVal);
-      }
+      let temp = [...getMemberFilteredExpenses()];
       const mVal = currentGlobalMonth || (document.getElementById('monthFilter') ? document.getElementById('monthFilter').value : '');
       if (mVal && mVal !== '全部月份' && mVal !== '') {
         temp = temp.filter(e => e.statMonth === mVal);
@@ -5542,8 +5861,9 @@
     }
 
     // ========== 5. 核心渲染函数 ==========
-    async function renderExpenses() {
+    async function renderExpenses(options = {}) {
       if (!currentUser) return;
+      const { skipDashboard = false, skipBarChart = false } = options || {};
       if (allExpenses.length === 0) {
         // 尝试从持久化缓存读取
         const cached = localStorage.getItem(CACHE_KEY_EXPENSES);
@@ -5556,15 +5876,19 @@
           } catch(e) {}
         }
         if (allExpenses.length === 0) {
-          allExpenses = (await getExpenses()).map(normalizeRecord);
-          saveExpensesToCache(allExpenses);
+          try {
+            allExpenses = (await getExpenses()).map(normalizeRecord);
+            saveExpensesToCache(allExpenses);
+          } catch (e) {
+            console.warn('获取账单失败:', e);
+            allExpenses = [];
+          }
         }
       } else {
         allExpenses = allExpenses.map(normalizeRecord);
       }
       const months = [...new Set(allExpenses.map(e => e.statMonth))].sort().reverse();
-      const now = new Date();
-      const localNowStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const localNowStr = getLocalDateStr();
       const currentMonth = computeStatMonth(localNowStr);
       if (!currentGlobalMonth) {
         currentGlobalMonth = months.includes(currentMonth) ? currentMonth : (months.length > 0 ? months[0] : currentMonth);
@@ -5590,14 +5914,16 @@
         if (currentMember && members.includes(currentMember)) memberSel.value = currentMember;
       }
 
-      updateDashboardCards(currentGlobalMonth);
+      if (!skipDashboard) {
+        updateDashboardCards(currentGlobalMonth);
+      }
 
       let temp = getTimeFilteredExpenses();
       if (isLargeOnlyFilter) {
-        temp = temp.filter(e => e.amount > 500);
+        temp = temp.filter(e => !isRecordIncome(e) && e.amount > 500);
       }
       if (isWasteOnlyFilter) {
-        temp = temp.filter(e => (e.wasteAmount > 0 || e.isWaste));
+        temp = temp.filter(e => !isRecordIncome(e) && (e.wasteAmount > 0 || e.isWaste));
       }
       if (currentRecordCategory === 'expense') {
         temp = temp.filter(e => !isRecordIncome(e));
@@ -5623,8 +5949,9 @@
           (e.type2 && e.type2.toLowerCase().includes(kw)) ||
           (e.type1 && e.type1.toLowerCase().includes(kw)) ||
           (e.username && e.username.toLowerCase().includes(kw)) ||
-          (e.remark && e.remark.toLowerCase().includes(kw)) ||
-          (e.note && e.note.toLowerCase().includes(kw))
+          (e.note && e.note.toLowerCase().includes(kw)) ||
+          (e.wasteNote && e.wasteNote.toLowerCase().includes(kw)) ||
+          (e.remark && e.remark.toLowerCase().includes(kw))
         );
       }
 
@@ -5648,7 +5975,11 @@
       updateFilterActiveBadge();
 
       renderTable();
-      renderCharts();
+      if (skipBarChart) {
+        renderEChartsPie();
+      } else {
+        renderCharts();
+      }
     }
 
     // === 【核心修改】全局月份与 Dashboard 数据计算 ===
@@ -5692,10 +6023,7 @@
         }
       }
 
-      // 2. 刷新 Dashboard 卡片、头部文案与结余小提示
-      updateDashboardCards(targetMonth);
-
-      // 3. 刷新表格和图表
+      // 2. 刷新表格、卡片和图表
       currentPage = 1;
       renderExpenses();
     }
@@ -5703,7 +6031,7 @@
     function updateDashboardCards(monthParam) {
       const now = new Date();
       // 使用本地时间构建 YYYY-MM-DD，避免 toISOString() 导致的 UTC 偏移问题 (如凌晨时分日期回拨)
-      const localNowStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const localNowStr = getLocalDateStr(now);
       const currentRealMonth = computeStatMonth(localNowStr);
       const currentStatMonth = monthParam || currentGlobalMonth || selectedChartMonth || currentRealMonth;
       currentGlobalMonth = currentStatMonth;
@@ -5746,62 +6074,43 @@
       }
       const timePct = Math.min(100, Math.max(0, (daysPassed / totalCycleDays) * 100));
 
-      const thisMonthData = allExpenses.filter(e => e.statMonth === currentStatMonth);
-      const thisMonthExpenses = thisMonthData.filter(e => !isRecordIncome(e));
-      const thisMonthIncomes = thisMonthData.filter(e => isRecordIncome(e));
-      const monthTotalExpense = thisMonthExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const monthTotalIncome = thisMonthIncomes.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const scopedExpenses = getMemberFilteredExpenses();
+      const thisMonthExpenses = scopedExpenses.filter(e => e.statMonth === currentStatMonth && !isRecordIncome(e));
+      const rawTotalExpense = thisMonthExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const monthTotalExpense = Math.round(rawTotalExpense * 100) / 100;
       const thisMonthBudget = typeof getBudgetForMonth === 'function' ? getBudgetForMonth(currentStatMonth) : (cloudBudget || 9000);
-      const monthBalance = thisMonthBudget - monthTotalExpense;
+      const monthBalance = Math.round((thisMonthBudget - monthTotalExpense) * 100) / 100;
       const largeItems = thisMonthExpenses.filter(e => e.amount > 500);
       const largeCount = largeItems.length;
       const largeTotal = largeItems.reduce((sum, item) => sum + item.amount, 0);
       const dailyAvg = monthTotalExpense / daysPassed;
 
-      // 修复近7天计算逻辑
-      const sevenDaysAgo = new Date(now); // Clone now
-      sevenDaysAgo.setDate(now.getDate() - 6); // Past 6 days + Today = 7 days range
-      const sevenDaysAgoStr = sevenDaysAgo.getFullYear() + '-' + String(sevenDaysAgo.getMonth() + 1).padStart(2, '0') + '-' + String(sevenDaysAgo.getDate()).padStart(2, '0');
-
-      let weeklyExpense = 0;
-      let monthlyEntShopping = 0;
       let lastMonthExpense = 0;
-
-      // 修正环比月份计算逻辑
       let lastMonthNum = cMonth - 1;
       let lastYearNum = cYear;
       if (lastMonthNum === 0) { lastMonthNum = 12; lastYearNum--; }
       const lastMonthStr = `${lastYearNum}-${String(lastMonthNum).padStart(2, '0')}`;
 
-      const excludedTypes = ['吃', '喝', '交通', '电水费', '房租'];
-
-      allExpenses.forEach(item => {
+      scopedExpenses.forEach(item => {
         if (isRecordIncome(item)) return;
-        const itemDateStr = item.date.substring(0, 10);
-        if (currentStatMonth === currentRealMonth && itemDateStr >= sevenDaysAgoStr) { weeklyExpense += item.amount; }
-        if (item.statMonth === currentStatMonth) {
-          if (!excludedTypes.includes(item.type1)) { monthlyEntShopping += item.amount; }
-        }
-        if (item.statMonth === lastMonthStr) { lastMonthExpense += item.amount; }
+        if (item.statMonth === lastMonthStr) { lastMonthExpense += (Number(item.amount) || 0); }
       });
 
-      const weeklyAvg = currentStatMonth === currentRealMonth ? (weeklyExpense / 7) : dailyAvg;
       let momGrowth = 0;
       let momText = "--";
       if (lastMonthExpense > 0) {
         momGrowth = ((monthTotalExpense - lastMonthExpense) / lastMonthExpense) * 100;
         const sign = momGrowth > 0 ? '+' : '';
-        momText = `${sign} ${momGrowth.toFixed(1)}%`;
+        momText = `${sign}${momGrowth.toFixed(1)}%`;
       } else if (monthTotalExpense > 0) { momText = "上期无数据"; }
 
       document.getElementById('dashMonthExpense').innerText = `¥ ${formatMoney(monthTotalExpense)}`;
-      document.getElementById('dashMonthBalance').innerText = `¥ ${formatMoney(monthBalance)}`;
-      document.getElementById('dashMonthBalance').style.color = monthBalance >= 0 ? '#2e7d32' : '#c62828';
-
-      const incomeValEl = document.getElementById('dashMonthIncome');
-      if (incomeValEl) incomeValEl.innerText = `¥ ${formatMoney(monthTotalIncome)}`;
-      const incomeCountEl = document.getElementById('dashIncomeCount');
-      if (incomeCountEl) incomeCountEl.innerText = `共 ${thisMonthIncomes.length} 笔`;
+      const balanceEl = document.getElementById('dashMonthBalance');
+      if (balanceEl) {
+        balanceEl.innerText = `¥ ${formatMoney(monthBalance)}`;
+        balanceEl.classList.toggle('balance-positive', monthBalance >= 0);
+        balanceEl.classList.toggle('balance-negative', monthBalance < 0);
+      }
 
       // 更新预算进度条与时间进度/防超支感知
       const cardBudgetBar = document.getElementById('cardBudgetProgressBar');
@@ -5810,23 +6119,18 @@
       const budgetPaceBadge = document.getElementById('budgetPaceBadge');
       const budgetTimeProgressText = document.getElementById('budgetTimeProgressText');
 
-      const usedPct = thisMonthBudget > 0 ? (monthTotalExpense / thisMonthBudget) * 100 : 0;
+      const usedPct = thisMonthBudget > 0 ? (monthTotalExpense / thisMonthBudget) * 100 : (monthTotalExpense > 0 ? 100 : 0);
       if (budgetUsageText) budgetUsageText.innerText = `已用 ${usedPct.toFixed(0)}%`;
       if (budgetTotalText) budgetTotalText.innerText = `预算 ¥${formatMoney(thisMonthBudget)}`;
 
-      const cardBudgetTrack = document.getElementById('cardBudgetProgressTrack');
+      const isOverBudget = monthBalance < 0 || usedPct >= 100;
+      const isFastPace = !isOverBudget && (usedPct > timePct + 15 && usedPct > 30);
+
       if (cardBudgetBar) {
         cardBudgetBar.style.width = `${Math.min(usedPct, 100)}%`;
-        if (usedPct >= 100) {
-          cardBudgetBar.style.backgroundColor = '#e57373';
-          if (cardBudgetTrack) cardBudgetTrack.style.backgroundColor = '#242b3e';
-        } else if (usedPct > timePct + 15 && usedPct > 30) {
-          cardBudgetBar.style.backgroundColor = '#deb16a';
-          if (cardBudgetTrack) cardBudgetTrack.style.backgroundColor = '#242b3e';
-        } else {
-          cardBudgetBar.style.backgroundColor = '#81c784';
-          if (cardBudgetTrack) cardBudgetTrack.style.backgroundColor = '#242b3e';
-        }
+        cardBudgetBar.classList.toggle('bar-over', isOverBudget);
+        cardBudgetBar.classList.toggle('bar-fast', isFastPace);
+        cardBudgetBar.classList.toggle('bar-safe', !isOverBudget && !isFastPace);
       }
 
       if (budgetTimeProgressText) {
@@ -5834,21 +6138,15 @@
       }
 
       if (budgetPaceBadge) {
-        if (usedPct >= 100) {
-          budgetPaceBadge.innerText = `🚨 超支 ${(usedPct - 100).toFixed(0)}%`;
-          budgetPaceBadge.style.background = 'rgba(239, 68, 68, 0.2)';
-          budgetPaceBadge.style.color = '#ff9e9e';
-          budgetPaceBadge.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-        } else if (usedPct > timePct + 15 && usedPct > 30) {
+        budgetPaceBadge.classList.toggle('pace-over', isOverBudget);
+        budgetPaceBadge.classList.toggle('pace-fast', isFastPace);
+        budgetPaceBadge.classList.toggle('pace-safe', !isOverBudget && !isFastPace);
+        if (isOverBudget) {
+          budgetPaceBadge.innerText = `🚨 超支 ${Math.max(0, usedPct - 100).toFixed(0)}%`;
+        } else if (isFastPace) {
           budgetPaceBadge.innerText = `⚠️ 偏快`;
-          budgetPaceBadge.style.background = 'rgba(222, 177, 106, 0.2)';
-          budgetPaceBadge.style.color = '#deb16a';
-          budgetPaceBadge.style.border = '1px solid rgba(222, 177, 106, 0.4)';
         } else {
           budgetPaceBadge.innerText = `✅ 健康`;
-          budgetPaceBadge.style.background = 'rgba(129, 199, 132, 0.2)';
-          budgetPaceBadge.style.color = '#81c784';
-          budgetPaceBadge.style.border = '1px solid rgba(129, 199, 132, 0.4)';
         }
       }
 
@@ -5865,18 +6163,16 @@
       if (dailySubEl) {
         dailySubEl.innerText = `按本月已过 ${daysPassed} 天计算`;
       }
-      const entEl = document.getElementById('dashEntertainment');
-      if (entEl) entEl.innerText = `¥ ${formatMoney(monthlyEntShopping)}`;
-      const weeklyAvgEl = document.getElementById('dashWeeklyAvg');
-      if (weeklyAvgEl) weeklyAvgEl.innerText = `¥ ${formatMoney(weeklyAvg)}`;
       const momEl = document.getElementById('dashMomGrowth');
       if (momEl) {
         momEl.innerText = momText;
-        momEl.style.color = momGrowth > 0 ? '#c62828' : (momGrowth < 0 ? '#2e7d32' : '#374151');
+        momEl.classList.toggle('mom-up', momGrowth > 0);
+        momEl.classList.toggle('mom-down', momGrowth < 0);
+        momEl.classList.toggle('mom-flat', momGrowth === 0);
       }
 
-      // --- 浪费统计逻辑 (上月 & 复盘状态 & 环比) ---
-      const lastMonthData = allExpenses.filter(e => e.statMonth === lastMonthStr);
+      // --- 浪费统计逻辑 (上月 & 复盘状态 & 环比，仅统计支出) ---
+      const lastMonthData = scopedExpenses.filter(e => e.statMonth === lastMonthStr && !isRecordIncome(e));
       const lastMonthWasteTotal = lastMonthData.reduce((sum, item) => sum + (item.wasteAmount || 0), 0);
       const lastMonthWasteCount = lastMonthData.filter(e => (e.wasteAmount || 0) > 0).length;
       const lastMonthUnreviewedCount = lastMonthData.filter(e => !e.isReviewed).length;
@@ -5889,10 +6185,17 @@
       const wasteSubText = document.getElementById('dashWasteSubText');
       const wasteActionEl = document.getElementById('dashWasteActionBtn');
 
+      const setTrendState = (state) => {
+        if (!wasteTrendEl) return;
+        wasteTrendEl.classList.remove('trend-up', 'trend-down', 'trend-pending', 'trend-neutral');
+        wasteTrendEl.classList.add(state);
+      };
+
       if (lastMonthWasteTotal > 0) {
         if (wasteValueEl) {
           wasteValueEl.innerText = `¥ ${formatMoney(lastMonthWasteTotal)}`;
-          wasteValueEl.style.color = '#c62828';
+          wasteValueEl.classList.add('waste-positive');
+          wasteValueEl.classList.remove('waste-zero');
         }
         if (wasteSubText) {
           wasteSubText.innerText = `${lastMonthWasteCount} 笔冲动消费`;
@@ -5908,40 +6211,35 @@
         let pmYear = lmYear;
         if (pmMonth === 0) { pmMonth = 12; pmYear--; }
         const prevMonthStr = `${pmYear}-${String(pmMonth).padStart(2, '0')}`;
-        const prevMonthData = allExpenses.filter(e => e.statMonth === prevMonthStr);
+        const prevMonthData = scopedExpenses.filter(e => e.statMonth === prevMonthStr && !isRecordIncome(e));
         const prevMonthWasteTotal = prevMonthData.reduce((sum, item) => sum + (item.wasteAmount || 0), 0);
 
         if (prevMonthWasteTotal > 0) {
           const diff = lastMonthWasteTotal - prevMonthWasteTotal;
           const percent = (diff / prevMonthWasteTotal) * 100;
-          const sign = diff > 0 ? '+' : '';
+          const sign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
           if (wasteTrendEl) {
             wasteTrendEl.innerText = `${sign}${formatMoney(Math.abs(diff))} (${Math.abs(percent).toFixed(0)}%)`;
-            wasteTrendEl.style.color = diff > 0 ? '#ffb4b6' : '#81c784';
-            wasteTrendEl.style.background = diff > 0 ? 'rgba(209, 154, 155, 0.2)' : 'rgba(129, 199, 132, 0.2)';
-            wasteTrendEl.style.border = diff > 0 ? '1px solid rgba(209, 154, 155, 0.4)' : '1px solid rgba(129, 199, 132, 0.4)';
+            setTrendState(diff > 0 ? 'trend-up' : 'trend-down');
           }
         } else {
           if (wasteTrendEl) {
             wasteTrendEl.innerText = `${lastMonthWasteCount} 笔浪费`;
-            wasteTrendEl.style.color = '#ffb4b6';
-            wasteTrendEl.style.background = 'rgba(209, 154, 155, 0.2)';
-            wasteTrendEl.style.border = '1px solid rgba(209, 154, 155, 0.4)';
+            setTrendState('trend-up');
           }
         }
       } else {
         // 无标记浪费金额 (¥ 0.00)
         if (wasteValueEl) {
           wasteValueEl.innerText = `¥ 0.00`;
-          wasteValueEl.style.color = '#f3e7d3';
+          wasteValueEl.classList.remove('waste-positive');
+          wasteValueEl.classList.add('waste-zero');
         }
         if (lastMonthData.length === 0) {
-          if (wasteSubText) wasteSubText.innerText = `上月暂无记账数据`;
+          if (wasteSubText) wasteSubText.innerText = `上月暂无支出数据`;
           if (wasteTrendEl) {
             wasteTrendEl.innerText = `无数据`;
-            wasteTrendEl.style.color = '#c8b9cb';
-            wasteTrendEl.style.background = '#272d42';
-            wasteTrendEl.style.border = '1px solid #586386';
+            setTrendState('trend-neutral');
           }
           if (wasteActionEl) {
             wasteActionEl.innerText = `开始复盘 ›`;
@@ -5952,9 +6250,7 @@
           if (wasteSubText) wasteSubText.innerText = `${lastMonthUnreviewedCount} 笔支出待复盘`;
           if (wasteTrendEl) {
             wasteTrendEl.innerText = `待复盘`;
-            wasteTrendEl.style.color = '#deb16a';
-            wasteTrendEl.style.background = 'rgba(222, 177, 106, 0.2)';
-            wasteTrendEl.style.border = '1px solid rgba(222, 177, 106, 0.4)';
+            setTrendState('trend-pending');
           }
           if (wasteActionEl) {
             wasteActionEl.innerText = `开始复盘 ›`;
@@ -5965,9 +6261,7 @@
           if (wasteSubText) wasteSubText.innerText = `上月超自律，无冲动消费`;
           if (wasteTrendEl) {
             wasteTrendEl.innerText = `🎉 零浪费`;
-            wasteTrendEl.style.color = '#81c784';
-            wasteTrendEl.style.background = 'rgba(129, 199, 132, 0.2)';
-            wasteTrendEl.style.border = '1px solid rgba(129, 199, 132, 0.4)';
+            setTrendState('trend-down');
           }
           if (wasteActionEl) {
             wasteActionEl.innerText = `反省清单 ›`;
@@ -5980,7 +6274,7 @@
       const sweetNoteText = document.getElementById('dashSweetNoteText');
       const sweetNoteCard = document.getElementById('dashSweetNote');
       if (sweetNoteText) {
-        if (thisMonthData.length === 0) {
+        if (thisMonthExpenses.length === 0) {
           sweetNoteText.innerHTML = `小日子，慢慢攒。认真过好每一天 ✨`;
           if (sweetNoteCard) {
             sweetNoteCard.style.borderColor = '#78718d';
@@ -6034,22 +6328,28 @@
       return `${isToday ? '今天 · ' : ''}${m}月${day}日  ${weekDay}`;
     }
 
+    function getRecordDisplayNote(item) {
+      if (!item) return '';
+      return String(item.note || item.wasteNote || item.remark || '').trim();
+    }
+
     function getCategoryInfo(name) {
       const all = [...(PIXEL_CATEGORIES || []), ...(PIXEL_INCOME_CATEGORIES || [])];
       const found = all.find(c => c.name === name || c.displayName === name || (c.name === '吃' && name === '吃吃') || (c.name === '喝' && name === '喝喝'));
       if (found) return found;
-      if (name === '其他收入') return { name: '其他收入', displayName: '其他', icon: 'other', color: '#475569', bg: '#f1f5f9', ink: '#475569' };
-      if (name === '工资') return { name: '工资', displayName: '工资', icon: 'salary', color: '#15803d', bg: '#f0fdf4', ink: '#15803d' };
-      if (name === '红包') return { name: '红包', displayName: '红包', icon: 'redpacket', color: '#be185d', bg: '#fdf2f8', ink: '#be185d' };
-      return { name: name || '其他', displayName: name || '其他', icon: 'other', color: '#475569', bg: '#f1f5f9', ink: '#475569' };
+      if (name === '其他收入') return { name: '其他收入', displayName: '其他', icon: 'otherincome', color: '#ba68c8', bg: 'rgba(186, 104, 200, 0.16)', ink: '#ba68c8' };
+      if (name === '工资') return { name: '工资', displayName: '工资', icon: 'salary', color: '#81c784', bg: 'rgba(129, 199, 132, 0.16)', ink: '#81c784' };
+      if (name === '红包') return { name: '红包', displayName: '红包', icon: 'redpacket', color: '#f09a63', bg: 'rgba(240, 154, 99, 0.16)', ink: '#f09a63' };
+      if (name === '中奖') return { name: '中奖', displayName: '中奖', icon: 'lottery', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)', ink: '#fbbf24' };
+      return { name: name || '其他', displayName: name || '其他', icon: 'other', color: '#b8adc3', bg: 'rgba(184, 173, 195, 0.16)', ink: '#c8b9cb' };
     }
 
     function renderCategoryIconSvg(name, size = 18) {
       const c = getCategoryInfo(name);
       const iconKey = c.icon || 'other';
-      const path = (PIXEL_PATHS && PIXEL_PATHS[iconKey]) ? PIXEL_PATHS[iconKey] : 'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm-12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z';
+      const path = (PIXEL_PATHS && PIXEL_PATHS[iconKey]) ? PIXEL_PATHS[iconKey] : PIXEL_PATHS.other;
       return `
-        <span class="category-icon" style="--cat-bg: ${c.bg || '#f1f5f9'}; --cat-ink: ${c.ink || '#475569'}; width: ${size + 18}px; height: ${size + 18}px;">
+        <span class="category-icon" style="--cat-bg: ${c.bg || 'rgba(184, 173, 195, 0.16)'}; --cat-ink: ${c.ink || '#c8b9cb'}; width: ${size + 18}px; height: ${size + 18}px;">
           <svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter">
             <path d="${path}"/>
           </svg>
@@ -6062,8 +6362,7 @@
       const item = allExpenses.find(e => e.id === id);
       if (!item) return;
 
-      const isIncome = (item.category === 'income') ||
-        (item.type1 !== '其他' && (INCOME_TYPES.includes(item.type1) || (typeof item.type1 === 'string' && item.type1.includes('收入'))));
+      const isIncome = isRecordIncome(item);
       const catInfo = getCategoryInfo(item.type1);
       const userColor = getUserColor(item.username);
       const timeStr = item.createdAt ? new Date(item.createdAt).toTimeString().substring(0, 5) : (item.time || '12:00');
@@ -6073,28 +6372,36 @@
 
       let wasteStatusText = '';
       if (isIncome) {
-        wasteStatusText = '<span style="color:#15803d; font-weight:600;">💰 收入进账 · 认真攒下小财富 ✨</span>';
+        wasteStatusText = '<span style="color:#81c784; font-weight:600;">💰 收入进账 · 好运小确幸 ✨</span>';
       } else if (item.wasteAmount > 0 || item.isWaste) {
         const wVal = item.wasteAmount > 0 ? item.wasteAmount : item.amount;
-        wasteStatusText = `<span style="color:#e11d48; font-weight:600;">🗑️ 冲动消费 (¥${formatMoney(wVal)}) · 下次想一想再买</span>`;
+        wasteStatusText = `<span style="color:#ff9e9e; font-weight:600;">🗑️ 冲动消费 (¥${formatMoney(wVal)}) · 下次想一想再买</span>`;
       } else if (item.isReviewed) {
-        wasteStatusText = '<span style="color:#16a34a; font-weight:600;">✨ 超自律 · 必要开支</span>';
+        wasteStatusText = '<span style="color:#81c784; font-weight:600;">✨ 超自律 · 必要开支</span>';
       } else {
-        wasteStatusText = '<span style="color:#d97706; font-weight:500;">❓ 待确认复盘</span>';
+        wasteStatusText = '<span style="color:#deb16a; font-weight:500;">❓ 待确认复盘</span>';
       }
 
-      const noteText = item.wasteNote || item.note || item.remark || '';
+      const normalNote = String(item.note || item.remark || '').trim();
+      const wasteNote = String(item.wasteNote || '').trim();
+      let notesHtml = '';
+      if (normalNote) {
+        notesHtml += `<div class="detail-remark"><strong>📝 心情备注：</strong>${escapeHtml(normalNote)}</div>`;
+      }
+      if (wasteNote && wasteNote !== normalNote) {
+        notesHtml += `<div class="detail-remark"><strong>${normalNote ? '💭 复盘反省：' : '📝 心情备注：'}</strong>${escapeHtml(wasteNote)}</div>`;
+      }
 
       bodyEl.innerHTML = `
         <div class="detail-hero">
           ${renderCategoryIconSvg(item.type1, 26)}
           <h3>${escapeHtml(titleText)}</h3>
-          <strong style="color: ${isIncome ? '#15803d' : '#1e293b'};">${isIncome ? '+' : '−'} ¥${formatMoney(item.amount)}</strong>
+          <strong style="color: ${isIncome ? '#81c784' : '#f3e7d3'};">${isIncome ? '+' : '−'} ¥${formatMoney(item.amount)}</strong>
         </div>
 
         <div class="detail-line">
           <span>收支类型</span>
-          <strong style="color: ${isIncome ? '#15803d' : '#1e293b'};">${isIncome ? '收入' : '支出'}</strong>
+          <strong style="color: ${isIncome ? '#81c784' : '#f3e7d3'};">${isIncome ? '收入' : '支出'}</strong>
         </div>
 
         <div class="detail-line">
@@ -6119,7 +6426,7 @@
           <strong>${wasteStatusText}</strong>
         </div>
 
-        ${noteText ? `<div class="detail-remark"><strong>📝 心情备注：</strong>${escapeHtml(noteText)}</div>` : ''}
+        ${notesHtml}
       `;
 
       // 检查是否存在疑似重复记账 (同日期、同类型、同标题、同金额、同成员)
@@ -6135,17 +6442,17 @@
 
       if (duplicateRecords.length > 0) {
         bodyEl.innerHTML += `
-          <div class="duplicate-clean-card" style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:12px 14px; margin-top:14px;">
+          <div class="duplicate-clean-card" style="background:rgba(222, 177, 106, 0.12); border:1px solid rgba(222, 177, 106, 0.4); border-radius:10px; padding:12px 14px; margin-top:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <span style="color:#c2410c; font-size:0.83rem; font-weight:700; display:flex; align-items:center; gap:5px;">
+              <span style="color:#deb16a; font-size:0.83rem; font-weight:700; display:flex; align-items:center; gap:5px;">
                 <span>⚠️</span> 发现同名重复记账 (${duplicateRecords.length} 笔)
               </span>
-              <span style="font-size:0.75rem; color:#9a3412;">可能因网络延迟或连点导致</span>
+              <span style="font-size:0.75rem; color:#c8b9cb;">可能因网络延迟或连点导致</span>
             </div>
-            <p style="margin:0 0 10px 0; font-size:0.78rem; color:#9a3412; line-height:1.5;">
+            <p style="margin:0 0 10px 0; font-size:0.78rem; color:#f3e7d3; line-height:1.5;">
               检测到另外 ${duplicateRecords.length} 笔具有相同的日期、金额与名称。你可以一键清理多余记录，仅保留当前这一笔。
             </p>
-            <button type="button" class="action-btn" style="width:100%; background:#ea580c; color:#ffffff; border:none; padding:8px 12px; border-radius:8px; font-weight:600; font-size:0.82rem; cursor:pointer; box-shadow:0 2px 6px rgba(234, 88, 12, 0.25);" onclick="cleanupDuplicateRecords('${item.id}')">
+            <button type="button" class="action-btn" style="width:100%; background:#deb16a; color:#1a1e2d; border:none; padding:8px 12px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer; box-shadow:2px 2px 0 #1b2437;" onclick="cleanupDuplicateRecords('${escapeAttr(item.id)}')">
               🧹 一键清理多余的 ${duplicateRecords.length} 笔重复记录
             </button>
           </div>
@@ -6175,6 +6482,7 @@
       try {
         const { error } = await sbClient.from(SUPABASE_TABLE).delete().in('id', dupIds);
         if (error) throw error;
+        bumpMutationVersion();
         allExpenses = allExpenses.filter(e => !dupIds.includes(e.id));
         saveExpensesToCache(allExpenses);
         closeRecordDetailModal();
@@ -6285,8 +6593,13 @@
           else dayExpense += amt;
         });
 
-        let daySub = `支出 ¥${formatMoney(dayExpense)}`;
-        if (dayIncome > 0) daySub += ` · 收入 ¥${formatMoney(dayIncome)}`;
+        let daySub = '';
+        if (dayExpense === 0 && dayIncome > 0) {
+          daySub = `收入 ¥${formatMoney(dayIncome)}`;
+        } else {
+          daySub = `支出 ¥${formatMoney(dayExpense)}`;
+          if (dayIncome > 0) daySub += ` · 收入 ¥${formatMoney(dayIncome)}`;
+        }
 
         html += `
           <div class="day-heading">
@@ -6300,7 +6613,6 @@
           const timeStr = item.createdAt ? new Date(item.createdAt).toTimeString().substring(0, 5) : (item.time || '12:00');
           const titleText = item.type2 || item.type1 || '无标题记录';
           const catInfo = getCategoryInfo(item.type1);
-          const userColor = getUserColor(item.username);
 
           let metaTagHtml = '';
           if (isIncome) {
@@ -6313,9 +6625,10 @@
             metaTagHtml = `<span class="record-meta-tag review-tag">❓ 待复盘</span>`;
           }
 
-          const remarkText = (item.remark || item.note || '').trim();
+          const remarkText = getRecordDisplayNote(item);
+          const safeId = escapeAttr(item.id);
           html += `
-            <div class="record-row ${isIncome ? 'row-income' : ''}" onclick="openRecordDetail('${item.id}')" tabindex="0" role="button" aria-label="${escapeHtml(titleText)}">
+            <div class="record-row ${isIncome ? 'row-income' : ''}" onclick="openRecordDetail('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRecordDetail('${safeId}');}" tabindex="0" role="button" aria-label="${escapeHtml(titleText)}">
               ${renderCategoryIconSvg(item.type1, 18)}
               <div class="record-info">
                 <div class="record-name">${escapeHtml(titleText)}</div>
@@ -6405,15 +6718,8 @@
     async function setItemStatus(wasteAmt, note, reviewed) {
       if (!currentEditNoteId) return;
 
-      const item = allExpenses.find(e => e.id === currentEditNoteId);
-      if (item) {
-        item.wasteAmount = wasteAmt;
-        item.wasteNote = note;
-        item.isReviewed = reviewed;
-      }
-
-      // 更新云端
-      await updateExpenseStatus(currentEditNoteId, { wasteAmount: wasteAmt, wasteNote: note, isReviewed: reviewed });
+      const ok = await updateExpenseStatus(currentEditNoteId, { wasteAmount: wasteAmt, wasteNote: note, isReviewed: reviewed });
+      if (!ok) return;
 
       closeEditNote();
       refreshAllViews();
@@ -6426,22 +6732,13 @@
 
       if (isNaN(newAmount) || newAmount < 0) return alert('请输入有效的金额');
 
-      // 只要点了保存，就算已复盘
-      // 如果金额 > 0， naturally is waste
+      const ok = await updateExpenseStatus(currentEditNoteId, { wasteNote: newNote, wasteAmount: newAmount, isReviewed: true });
+      if (!ok) return;
 
-      const item = allExpenses.find(e => e.id === currentEditNoteId);
-      if (item) {
-        item.wasteNote = newNote;
-        item.wasteAmount = newAmount;
-        item.isReviewed = true;
-
-        const uiNote = document.getElementById(`note-text-${currentEditNoteId}`);
-        if (uiNote) uiNote.innerText = newNote || '暂无备注';
-        const uiAmount = document.getElementById(`amount-text-${currentEditNoteId}`);
-        if (uiAmount) uiAmount.innerText = `¥ ${formatMoney(newAmount)}`;
-      }
-
-      await updateExpenseStatus(currentEditNoteId, { wasteNote: newNote, wasteAmount: newAmount, isReviewed: true });
+      const uiNote = document.getElementById(`note-text-${currentEditNoteId}`);
+      if (uiNote) uiNote.innerText = newNote || '暂无备注';
+      const uiAmount = document.getElementById(`amount-text-${currentEditNoteId}`);
+      if (uiAmount) uiAmount.innerText = `¥ ${formatMoney(newAmount)}`;
 
       closeEditNote();
       refreshAllViews();
@@ -6586,9 +6883,10 @@
     function getWeekExpenseTotal(weekInfo) {
       const start = weekInfo.startDateStr;
       const end = weekInfo.endDateStr;
+      const scoped = getMemberFilteredExpenses();
       let total = 0;
-      for (let i = 0; i < allExpenses.length; i++) {
-        const e = allExpenses[i];
+      for (let i = 0; i < scoped.length; i++) {
+        const e = scoped[i];
         if (isRecordIncome(e)) continue;
         if (e.date >= start && e.date <= end) {
           total += e.amount;
@@ -6744,8 +7042,9 @@
           nextPeriodBtn.style.cursor = 'pointer';
         }
 
+        const scoped = getMemberFilteredExpenses();
         const groups = {};
-        allExpenses.forEach(e => {
+        scoped.forEach(e => {
           if (isRecordIncome(e)) return;
           if (!groups[e.statMonth]) groups[e.statMonth] = 0;
           groups[e.statMonth] += e.amount;
@@ -6787,26 +7086,29 @@
         // 显示并更新进度条
         if (budgetProgressBar) {
           budgetProgressBar.style.display = 'block';
-          const percent = Math.min(100, (selectedTotal / currentBudget) * 100);
-          const remain = currentBudget - selectedTotal;
+          const safeBudget = currentBudget > 0 ? currentBudget : 0;
+          const percent = safeBudget > 0 ? Math.min(100, (selectedTotal / safeBudget) * 100) : (selectedTotal > 0 ? 100 : 0);
+          const remain = Math.round((safeBudget - selectedTotal) * 100) / 100;
 
           const pGreen = document.getElementById('progressGreen');
           const pRed = document.getElementById('progressRed');
           const pText = document.getElementById('progressText');
 
           if (remain >= 0) {
-            pGreen.style.width = ((remain / currentBudget) * 100) + '%';
+            pGreen.style.width = (safeBudget > 0 ? ((remain / safeBudget) * 100) : 0) + '%';
             pRed.style.width = '0%';
             pText.textContent = `${selectedChartMonth} 剩余 ¥ ${remain.toFixed(0)} (${(100 - percent).toFixed(0)}%)`;
-            pText.style.color = "#2e7d32";
+            pText.classList.add('text-safe');
+            pText.classList.remove('text-over');
           } else {
             pGreen.style.width = '0%';
-            const overPercent = Math.min(100, (Math.abs(remain) / currentBudget) * 100);
-            const overRate = ((Math.abs(remain) / currentBudget) * 100).toFixed(0);
+            const overPercent = safeBudget > 0 ? Math.min(100, (Math.abs(remain) / safeBudget) * 100) : 100;
+            const overRate = safeBudget > 0 ? ((Math.abs(remain) / safeBudget) * 100).toFixed(0) : '100';
 
             pRed.style.width = overPercent + '%';
             pText.textContent = `${selectedChartMonth} 超支 ¥ ${Math.abs(remain).toFixed(0)} (超 ${overRate}%)`;
-            pText.style.color = "#c62828";
+            pText.classList.add('text-over');
+            pText.classList.remove('text-safe');
           }
         }
 
@@ -6933,9 +7235,9 @@
           budgetProgressBar.style.display = 'none';
         }
 
-        // 颜色逻辑: 选中的周高亮莫兰迪绿，其余浅灰
+        // 颜色逻辑: 选中的周高亮琥珀金，其余暗紫灰 (暮色像素配色)
         const barColors = currentMonthWeeks.map((w, idx) => {
-          return (idx === selectedWeekIndex - 1) ? '#81a18b' : '#cfd8dc';
+          return (idx === selectedWeekIndex - 1) ? '#deb16a' : '#5c536f';
         });
 
         monthlyBarChart = new Chart(ctxBar, {
@@ -6948,7 +7250,7 @@
               backgroundColor: barColors,
               borderRadius: 6,
               barPercentage: 0.5,
-              hoverBackgroundColor: '#90a4ae'
+              hoverBackgroundColor: '#e6bd73'
             }]
           },
           options: {
@@ -6981,13 +7283,13 @@
             scales: {
               y: {
                 beginAtZero: true,
-                grid: { color: '#f1f5f9', drawBorder: false },
-                ticks: { color: '#b0bec5', font: { size: 10 } },
+                grid: { color: 'rgba(120, 113, 141, 0.25)', drawBorder: false },
+                ticks: { color: '#b7a7c2', font: { size: 10 } },
                 border: { display: false }
               },
               x: {
                 grid: { display: false },
-                ticks: { color: '#64748b', font: { size: 11 } },
+                ticks: { color: '#c8b9cb', font: { size: 11 } },
                 border: { display: false }
               }
             }
@@ -7125,18 +7427,13 @@
         });
       }
 
-      // 饼图数据源联动所有当前激活的基底过滤（时间/月份/成员/日期区间/大额/冲动/收支/搜索）
-      let pieSourceData = getTimeFilteredExpenses();
+      // 饼图永远只统计纯支出，不与收入关联
+      let pieSourceData = getTimeFilteredExpenses().filter(e => !isRecordIncome(e));
       if (isLargeOnlyFilter) {
         pieSourceData = pieSourceData.filter(e => e.amount > 500);
       }
       if (isWasteOnlyFilter) {
         pieSourceData = pieSourceData.filter(e => (e.wasteAmount > 0 || e.isWaste));
-      }
-      if (currentRecordCategory === 'expense') {
-        pieSourceData = pieSourceData.filter(e => !isRecordIncome(e));
-      } else if (currentRecordCategory === 'income') {
-        pieSourceData = pieSourceData.filter(e => isRecordIncome(e));
       }
       const searchInput = document.getElementById('searchInput');
       const kw = searchInput ? searchInput.value.trim().toLowerCase() : '';
@@ -7145,8 +7442,9 @@
           (e.type2 && e.type2.toLowerCase().includes(kw)) ||
           (e.type1 && e.type1.toLowerCase().includes(kw)) ||
           (e.username && e.username.toLowerCase().includes(kw)) ||
-          (e.remark && e.remark.toLowerCase().includes(kw)) ||
-          (e.note && e.note.toLowerCase().includes(kw))
+          (e.note && e.note.toLowerCase().includes(kw)) ||
+          (e.wasteNote && e.wasteNote.toLowerCase().includes(kw)) ||
+          (e.remark && e.remark.toLowerCase().includes(kw))
         );
       }
 
@@ -7158,16 +7456,16 @@
       // 联动类型高亮：当全部类型选中时全部高亮，否则选中的类型全高亮、未选中的置灰降低透明度
       const isAllSelected = activeSelectedTypes.includes('全部') || activeSelectedTypes.includes('全部类型') || activeSelectedTypes.length === 0;
       const dataForChart = Object.keys(typeMap).map(k => {
-        const isSelected = isAllSelected || activeSelectedTypes.includes(k) || (k === '其他收入' && activeSelectedTypes.includes('其他'));
+        const isSelected = isAllSelected || activeSelectedTypes.includes(k);
         return {
           value: typeMap[k],
           name: k,
           itemStyle: {
             opacity: isSelected ? 1 : 0.15,
-            color: isSelected ? undefined : '#cfd8dc'
+            color: isSelected ? undefined : '#5c536f'
           },
-          label: { show: isSelected, color: '#546e7a' },
-          labelLine: { show: isSelected, lineStyle: { color: '#cfd8dc' } }
+          label: { show: isSelected, color: '#e2d6e8' },
+          labelLine: { show: isSelected, lineStyle: { color: '#78718d' } }
         };
       });
 
@@ -7182,7 +7480,7 @@
           borderColor: '#78718d',
           textStyle: { color: '#f3e7d3' },
           formatter: function (params) {
-            return `<strong>${params.name}</strong><br/>¥ ${params.value.toFixed(2)} (${params.percent}%)`;
+            return `<strong>${escapeHtml(params.name)}</strong><br/>¥ ${params.value.toFixed(2)} (${params.percent}%)`;
           }
         },
         legend: {
@@ -7309,6 +7607,99 @@
       cancelBatchPreview();
     }
 
+    async function fetchWithTimeout(url, options, timeoutMs = 30000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('AI 请求超时（超过 30 秒），请稍后重试或切换模型');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function extractJsonFromAiContent(rawContent) {
+      if (!rawContent) return [];
+      let cleaned = String(rawContent)
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/```json/gi, '')
+        .replace(/```/g, '')
+        .trim();
+
+      const unwrapParsed = (p) => {
+        if (Array.isArray(p)) return p;
+        if (p && typeof p === 'object') {
+          if (Array.isArray(p.items)) return p.items;
+          if (Array.isArray(p.bills)) return p.bills;
+          if (Array.isArray(p.records)) return p.records;
+          if (Array.isArray(p.data)) return p.data;
+          return [p];
+        }
+        return [];
+      };
+
+      try {
+        return unwrapParsed(JSON.parse(cleaned));
+      } catch (e) {
+        const firstBracket = cleaned.indexOf('[');
+        const firstBrace = cleaned.indexOf('{');
+        if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+          const lastBracket = cleaned.lastIndexOf(']');
+          if (lastBracket > firstBracket) {
+            return unwrapParsed(JSON.parse(cleaned.substring(firstBracket, lastBracket + 1)));
+          }
+        } else if (firstBrace !== -1) {
+          const lastBrace = cleaned.lastIndexOf('}');
+          if (lastBrace > firstBrace) {
+            return unwrapParsed(JSON.parse(cleaned.substring(firstBrace, lastBrace + 1)));
+          }
+        }
+        throw e;
+      }
+    }
+
+    function compressReceiptImage(file, maxSide = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = (evt) => {
+          const rawDataUrl = evt.target.result;
+          if (file.type === 'image/svg+xml') {
+            return resolve(rawDataUrl);
+          }
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = img.naturalWidth || img.width;
+              const h = img.naturalHeight || img.height;
+              if (!w || !h) return resolve(rawDataUrl);
+              const scale = Math.min(1, maxSide / Math.max(w, h));
+              const targetW = Math.max(1, Math.round(w * scale));
+              const targetH = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return resolve(rawDataUrl);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, targetW, targetH);
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (e) {
+              resolve(rawDataUrl);
+            }
+          };
+          img.onerror = () => resolve(rawDataUrl);
+          img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handleSmartIdentify() {
       const inputVal = document.getElementById('aiInput').value.trim();
       if (!inputVal) {
@@ -7338,9 +7729,9 @@
       }
 
       try {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = getLocalDateStr();
         const expenseTypesStr = EXPENSE_TYPES.join('、');
-        const incomeTypesStr = ['工资', '红包', '其他'].join('、');
+        const incomeTypesStr = PIXEL_INCOME_CATEGORIES.map(c => c.name).join('、');
 
         const systemPrompt = `你是一个专业的家庭记账智能助手。
 今天是 ${todayStr}。
@@ -7350,18 +7741,18 @@
 任务：分析用户输入的描述文字（可能包含单笔，也可能包含多笔连续的消费或收入），提取每一笔账单信息，返回标准的 JSON 数组格式。即使只有 1 笔也必须返回数组：[{...}]。
 
 每个账单对象的字段规范：
-1. "flowType": 判断是支出("expense")还是收入("income")。默认多为 "expense"。当出现“发工资、收到红包、转账收入、补贴、报销、退税”等明显进账时为 "income"。
+1. "flowType": 判断是支出("expense")还是收入("income")。默认多为 "expense"。当出现“发工资、收到红包、彩票中奖、中奖、转账收入、补贴、报销、理财收益”等明显进账时为 "income"。
 2. "date": 日期格式 YYYY-MM-DD。根据基准日期 ${todayStr} 正确换算“前天”、“昨天”、“今天”、“大前天”、“上周五”、“周一”等相对日期。如未指定时间，默认为今天 (${todayStr})。
 3. "amount": 数字格式（正数，最多保留2位小数）。必须准确提取金额。
 4. "type1": 分类名称。
    - 若是支出(flowType="expense")，必须从可选支出分类 [${expenseTypesStr}] 中选择最匹配的一项；
-   - 若是收入(flowType="income")，必须从 [工资、红包、其他] 中选择最匹配的一项。
-5. "type2": 具体的消费或收入项目名称/商户名称（简短准确，如：奶茶、肯德基、打车、地铁、买菜、十月工资、微信红包等）。
+   - 若是收入(flowType="income")，必须从 [${incomeTypesStr}] 中选择最匹配的一项（如彩票/抽奖选“中奖”）。
+5. "type2": 具体的消费或收入项目名称/商户名称（简短准确，如：奶茶、肯德基、打车、买菜、微信红包、刮刮乐中奖等）。
 
 严格只输出合法的 JSON 数组，禁止任何 markdown 格式标记、禁止附加任何解释性文字。
-示例：[{"flowType":"expense","date":"${todayStr}","amount":25.5,"type1":"喝","type2":"奶茶"},{"flowType":"expense","date":"${todayStr}","amount":35,"type1":"交通","type2":"打车"},{"flowType":"income","date":"${todayStr}","amount":200,"type1":"红包","type2":"长辈红包"}]`;
+示例：[{"flowType":"expense","date":"${todayStr}","amount":25.5,"type1":"喝","type2":"奶茶"},{"flowType":"income","date":"${todayStr}","amount":200,"type1":"红包","type2":"长辈红包"},{"flowType":"income","date":"${todayStr}","amount":50,"type1":"中奖","type2":"彩票中奖"}]`;
 
-        const response = await fetch(apiEndpoint, {
+        const response = await fetchWithTimeout(apiEndpoint, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${apiKey}`,
@@ -7376,7 +7767,7 @@
               { "role": "user", "content": inputVal }
             ]
           })
-        });
+        }, 30000);
 
         if (!response.ok) {
           const errText = await response.text();
@@ -7386,23 +7777,7 @@
         const result = await response.json();
         if (!result.choices || result.choices.length === 0) throw new Error('API 返回数据为空');
 
-        let content = result.choices[0].message.content.replace(/```json/g, '').replace(/```/g, '').trim();
-        const firstBracket = content.indexOf('[');
-        const firstBrace = content.indexOf('{');
-        if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
-          const lastBracket = content.lastIndexOf(']');
-          if (lastBracket !== -1) {
-            content = content.substring(firstBracket, lastBracket + 1);
-          }
-        } else if (firstBrace !== -1) {
-          const lastBrace = content.lastIndexOf('}');
-          if (lastBrace !== -1) {
-            content = content.substring(firstBrace, lastBrace + 1);
-          }
-        }
-
-        let aiData = JSON.parse(content);
-        const items = Array.isArray(aiData) ? aiData : [aiData];
+        const items = extractJsonFromAiContent(result.choices[0].message.content);
         console.log('AI 文本识别拆解结果:', items);
 
         if (items.length === 0) {
@@ -7413,7 +7788,7 @@
           // 单条记录：直接填入表单并引导至手动确认
           const single = items[0];
           const isIncome = (single.flowType === 'income') ||
-            (single.type1 && (INCOME_TYPES.includes(single.type1) || single.type1.includes('收入')));
+            (single.type1 && (INCOME_TYPES.includes(single.type1) || String(single.type1).includes('收入') || String(single.type1).includes('中奖') || String(single.type1).includes('彩票')));
 
           switchEntryFlowType(isIncome ? 'income' : 'expense');
 
@@ -7423,7 +7798,7 @@
 
           let targetCategory = single.type1;
           if (isIncome) {
-            if (!targetCategory || targetCategory === '其他收入') targetCategory = '其他';
+            targetCategory = normalizeIncomeCategory(targetCategory);
           } else {
             if (!targetCategory || !EXPENSE_TYPES.includes(targetCategory)) targetCategory = '其他';
           }
@@ -7679,9 +8054,14 @@
         btn.innerHTML = '<span class="btn-spinner"></span> 调整中...';
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateStr();
       const expenseTypesStr = EXPENSE_TYPES.join('、');
       const incomeTypesStr = PIXEL_INCOME_CATEGORIES.map(c => c.name).join('、');
+      const memberSelectEl = document.getElementById('modalMember');
+      const availableMembers = memberSelectEl
+        ? Array.from(memberSelectEl.options).map(o => o.value).filter(Boolean)
+        : ['肉大王', '猫大王'];
+      const membersList = availableMembers.length > 0 ? availableMembers : ['肉大王', '猫大王'];
 
       // 为 AI 准备带 index 的简要账单数据
       const currentListForAi = currentBatchAiItems.map((item, idx) => ({
@@ -7691,20 +8071,17 @@
         type2: item.type2 || '',
         amount: item.amount,
         date: item.date || todayStr,
-        member: item.member || '肉大王'
+        member: item.member || getCurrentLoggedInMemberName()
       }));
 
       const systemPrompt = `你是一个专业的家庭账单数据智能微调助手。
 今天是 ${todayStr}。
 可选支出分类: [${expenseTypesStr}]
 可选收入分类: [${incomeTypesStr}]
-可选家庭成员: ["肉大王", "猫大王"]
+可选家庭成员: ${JSON.stringify(membersList)}
 
 当前待确认的账单列表如下 (JSON 数组，index 为从 1 开始的条目序号)：
 ${JSON.stringify(currentListForAi)}
-
-用户的修改要求：
-"${instruction}"
 
 任务说明：
 1. 仔细分析用户的指令意图：
@@ -7718,13 +8095,13 @@ ${JSON.stringify(currentListForAi)}
    - "type2": 商户或消费项目名称
    - "amount": 正浮点数字（最多2位小数）
    - "date": 格式 YYYY-MM-DD
-   - "member": "肉大王" 或 "猫大王"
+   - "member": 从可选家庭成员中选择
 3. 严格规则：未被用户要求修改的条目与字段，必须 100% 原样保留！
 4. 严格只输出合法的 JSON 数组，严禁任何 markdown 代码块包裹、严禁附加任何说明文本。
 示例输出：[{"flowType":"expense","type1":"喝","type2":"生椰拿铁","amount":18,"date":"${todayStr}","member":"肉大王"}]`;
 
       try {
-        const response = await fetch(apiEndpoint, {
+        const response = await fetchWithTimeout(apiEndpoint, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${activeConfig.apiKey}`,
@@ -7736,10 +8113,10 @@ ${JSON.stringify(currentListForAi)}
             model: apiModel,
             messages: [
               { role: "system", content: systemPrompt },
-              { role: "user", content: `请根据要求完成调整并输出最新 JSON 数组。指令：${instruction}` }
+              { role: "user", content: `请根据以下指令完成调整并只输出最新 JSON 数组：${instruction}` }
             ]
           })
-        });
+        }, 30000);
 
         if (!response.ok) {
           const errText = await response.text();
@@ -7750,15 +8127,7 @@ ${JSON.stringify(currentListForAi)}
         const rawContent = result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
         if (!rawContent) throw new Error('AI 未返回调整内容');
 
-        let cleaned = rawContent.replace(/```json/g, '').replace(/```/g, '').trim();
-        const firstBracket = cleaned.indexOf('[');
-        const lastBracket = cleaned.lastIndexOf(']');
-        if (firstBracket !== -1 && lastBracket !== -1) {
-          cleaned = cleaned.substring(firstBracket, lastBracket + 1);
-        }
-
-        const parsed = JSON.parse(cleaned);
-        const updatedItems = Array.isArray(parsed) ? parsed : [parsed];
+        const updatedItems = extractJsonFromAiContent(rawContent);
 
         const validUpdated = [];
         for (const item of updatedItems) {
@@ -7767,11 +8136,11 @@ ${JSON.stringify(currentListForAi)}
           if (cleanAmt <= 0) continue;
 
           const isIncome = (item.flowType === 'income') ||
-            (item.type1 && (INCOME_TYPES.includes(item.type1) || String(item.type1).includes('收入')));
+            (item.type1 && (INCOME_TYPES.includes(item.type1) || String(item.type1).includes('收入') || String(item.type1).includes('中奖') || String(item.type1).includes('彩票')));
 
           let targetCat = item.type1;
           if (isIncome) {
-            if (!targetCat || targetCat === '其他收入') targetCat = '其他';
+            targetCat = normalizeIncomeCategory(targetCat);
           } else {
             if (!targetCat || !EXPENSE_TYPES.includes(targetCat)) targetCat = '其他';
           }
@@ -7781,10 +8150,10 @@ ${JSON.stringify(currentListForAi)}
             dateVal = todayStr;
           }
 
-          let memberVal = item.member;
-          if (memberVal !== '肉大王' && memberVal !== '猫大王') {
-            memberVal = (memberVal === 'hundun') ? '猫大王' : '肉大王';
-          }
+          let memberVal = String(item.member || '').trim();
+          if (memberVal === 'hundun') memberVal = '猫大王';
+          if (memberVal === 'rourou622') memberVal = '肉大王';
+          if (!memberVal) memberVal = getCurrentLoggedInMemberName();
 
           validUpdated.push({
             flowType: isIncome ? 'income' : 'expense',
@@ -7850,7 +8219,7 @@ ${JSON.stringify(currentListForAi)}
 
         let targetCat = single.type1;
         if (isIncome) {
-          if (!targetCat || targetCat === '其他收入') targetCat = '其他';
+          targetCat = normalizeIncomeCategory(targetCat);
         } else {
           if (!targetCat || !EXPENSE_TYPES.includes(targetCat)) targetCat = '其他';
         }
@@ -7910,7 +8279,7 @@ ${JSON.stringify(currentListForAi)}
           }
 
           const tempId = 'ai_' + Date.now() + Math.random().toString(36).substring(2, 7);
-          const dateStr = item.date || new Date().toISOString().substring(0, 10);
+          const dateStr = item.date || getLocalDateStr();
           const titleStr = item.type2 || (isIncome ? '收入明细' : '日常支出');
           const createdTime = new Date().toISOString();
 
@@ -7952,23 +8321,43 @@ ${JSON.stringify(currentListForAi)}
           return;
         }
 
+        let succeededItems = [];
+        let failedCount = 0;
+
         const { error } = await sbClient.from(SUPABASE_TABLE).insert(rowsToInsert);
         if (error) {
           console.warn('批量插入遇到错误，尝试逐条容错插入...', error);
-          for (const row of rowsToInsert) {
-            await executeDbOperation('insert', row);
+          for (let i = 0; i < rowsToInsert.length; i++) {
+            const res = await executeDbOperation('insert', rowsToInsert[i]);
+            if (res && !res.error) {
+              succeededItems.push(localItems[i]);
+            } else {
+              failedCount++;
+              console.warn('单条批量入库失败:', res && res.error);
+            }
           }
+        } else {
+          succeededItems = localItems;
+        }
+
+        if (succeededItems.length === 0) {
+          throw new Error((error && error.message) || '云端入库失败，请检查网络或数据表配置');
         }
 
         cancelBatchPreview();
         closeAddModal();
 
         // 增量合入本地数据与缓存
-        allExpenses.unshift(...localItems);
+        bumpMutationVersion();
+        allExpenses.unshift(...succeededItems);
         saveExpensesToCache(allExpenses);
         await renderExpenses();
 
-        showGlobalToast(`🎉 成功批量入账 ${rowsToInsert.length} 笔小日常！`);
+        if (failedCount > 0) {
+          showGlobalToast(`⚠️ 成功入账 ${succeededItems.length} 笔，${failedCount} 笔失败`, 3600);
+        } else {
+          showGlobalToast(`🎉 成功批量入账 ${succeededItems.length} 笔小日常！`);
+        }
       } catch (err) {
         console.error('批量入库失败:', err);
         alert('❌ 批量入库失败: ' + err.message);
@@ -8072,11 +8461,12 @@ ${JSON.stringify(currentListForAi)}
     ];
 
     const DEFAULT_INCOME_PRESETS = [
-      { text: '本月工资', cat: '工资' },
       { text: '长辈红包', cat: '红包' },
-      { text: '理财收益', cat: '其他收入' },
-      { text: '闲置回血', cat: '其他收入' },
-      { text: '日常报销', cat: '其他收入' }
+      { text: '彩票中奖', cat: '中奖' },
+      { text: '本月工资', cat: '工资' },
+      { text: '理财收益', cat: '理财' },
+      { text: '日常报销', cat: '报销' },
+      { text: '闲置回血', cat: '其他收入' }
     ];
 
     function getActivePills(flowType) {
@@ -8101,7 +8491,12 @@ ${JSON.stringify(currentListForAi)}
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function renderQuickTitlePills(flowType) {
@@ -8280,15 +8675,6 @@ ${JSON.stringify(currentListForAi)}
         }
       });
 
-      container.addEventListener('wheel', (e) => {
-        if (e.deltaY !== 0 || e.deltaX !== 0) {
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          container.scrollLeft += delta;
-          e.preventDefault();
-          updatePillsNavVisibility();
-        }
-      }, { passive: false });
-
       container.addEventListener('scroll', updatePillsNavVisibility);
 
       // 拖拽移动后松开鼠标，阻止触发气泡按钮的点击事件
@@ -8356,18 +8742,18 @@ ${JSON.stringify(currentListForAi)}
       processReceiptFile(file);
     }
 
-    function processReceiptFile(file) {
+    async function processReceiptFile(file) {
       if (!file.type.startsWith('image/')) {
         alert('请选择图片文件');
         return;
       }
-      const reader = new FileReader();
-      reader.onload = async (evt) => {
-        const dataUrl = evt.target.result;
+      try {
+        const dataUrl = await compressReceiptImage(file, 1280, 0.8);
         displayReceiptImage(dataUrl, file.name);
         await callRealAiReceiptRecognition(dataUrl, file.name);
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        alert('读取图片失败: ' + (err.message || err));
+      }
     }
 
     function displayReceiptImage(dataUrl, name) {
@@ -8415,7 +8801,7 @@ ${JSON.stringify(currentListForAi)}
         statusEl.innerHTML = `<span style="color:#0284c7;">🔄 正在使用 AI 模型【${escapeHtml(activeConfig.name || apiModel)}】分析识别图片中...</span>`;
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateStr();
       const currentYear = todayStr.split('-')[0];
       const expenseTypesStr = EXPENSE_TYPES.join('、');
       const incomeTypesStr = PIXEL_INCOME_CATEGORIES.map(c => c.name).join('、');
@@ -8458,7 +8844,7 @@ ${JSON.stringify(currentListForAi)}
 ]`;
 
       try {
-        const response = await fetch(apiEndpoint, {
+        const response = await fetchWithTimeout(apiEndpoint, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${activeConfig.apiKey}`,
@@ -8483,7 +8869,7 @@ ${JSON.stringify(currentListForAi)}
               }
             ]
           })
-        });
+        }, 30000);
 
         if (!response.ok) {
           const errText = await response.text();
@@ -8493,8 +8879,9 @@ ${JSON.stringify(currentListForAi)}
             parsedErr = (j.error && j.error.message) ? j.error.message : errText;
           } catch (e) {}
 
-          if (parsedErr.toLowerCase().includes('image') || parsedErr.toLowerCase().includes('vision') || parsedErr.toLowerCase().includes('support') || parsedErr.toLowerCase().includes('multimodal') || response.status === 400) {
-            throw new Error(`当前大模型【${apiModel}】为纯文本模型，无法直接识图。<br/>💡 建议：点击右上角「设置」，切换或添加一个支持 Vision 视觉的多模态模型（如 gpt-4o, gemini-2.0-flash, qwen-vl 等）。`);
+          const lowerErr = String(parsedErr).toLowerCase();
+          if (lowerErr.includes('image') || lowerErr.includes('vision') || lowerErr.includes('multimodal') || (lowerErr.includes('not support') && !lowerErr.includes('parameter'))) {
+            throw new Error(`当前大模型【${apiModel}】可能不支持直接识图。建议在右上角「设置」中切换为支持 Vision 视觉的多模态模型（如 gpt-4o、gemini-2.0-flash、qwen-vl 等）。`);
           }
           throw new Error(`API 报错 (${response.status}): ${parsedErr}`);
         }
@@ -8503,45 +8890,7 @@ ${JSON.stringify(currentListForAi)}
         const rawContent = result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
         if (!rawContent) throw new Error('AI 未返回有效内容');
 
-        let cleaned = rawContent.replace(/```json/g, '').replace(/```/g, '').trim();
-        let items = [];
-
-        // 尝试直接解析
-        try {
-          const direct = JSON.parse(cleaned);
-          if (Array.isArray(direct)) {
-            items = direct;
-          } else if (direct && typeof direct === 'object') {
-            if (Array.isArray(direct.items)) items = direct.items;
-            else if (Array.isArray(direct.bills)) items = direct.bills;
-            else if (Array.isArray(direct.records)) items = direct.records;
-            else if (Array.isArray(direct.data)) items = direct.data;
-            else items = [direct];
-          }
-        } catch (e) {
-          // 若直接解析失败，使用正则匹配首尾括号提取
-          const firstBracket = cleaned.indexOf('[');
-          const firstBrace = cleaned.indexOf('{');
-          if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
-            const lastBracket = cleaned.lastIndexOf(']');
-            if (lastBracket !== -1) {
-              const sub = cleaned.substring(firstBracket, lastBracket + 1);
-              const p = JSON.parse(sub);
-              items = Array.isArray(p) ? p : [p];
-            }
-          } else if (firstBrace !== -1) {
-            const lastBrace = cleaned.lastIndexOf('}');
-            if (lastBrace !== -1) {
-              const sub = cleaned.substring(firstBrace, lastBrace + 1);
-              const p = JSON.parse(sub);
-              if (Array.isArray(p.items)) items = p.items;
-              else if (Array.isArray(p.bills)) items = p.bills;
-              else if (Array.isArray(p.records)) items = p.records;
-              else if (Array.isArray(p.data)) items = p.data;
-              else items = [p];
-            }
-          }
-        }
+        const items = extractJsonFromAiContent(rawContent);
 
         // 规范化与清洗数据
         const validItems = [];
@@ -8551,11 +8900,11 @@ ${JSON.stringify(currentListForAi)}
           if (cleanAmt <= 0) continue;
 
           const isIncome = (rawItem.flowType === 'income') ||
-            (rawItem.type1 && (INCOME_TYPES.includes(rawItem.type1) || String(rawItem.type1).includes('收入')));
+            (rawItem.type1 && (INCOME_TYPES.includes(rawItem.type1) || String(rawItem.type1).includes('收入') || String(rawItem.type1).includes('中奖') || String(rawItem.type1).includes('彩票')));
 
           let targetCat = rawItem.type1;
           if (isIncome) {
-            if (!targetCat || targetCat === '其他收入') targetCat = '其他';
+            targetCat = normalizeIncomeCategory(targetCat);
           } else {
             if (!targetCat || !EXPENSE_TYPES.includes(targetCat)) targetCat = '其他';
           }
@@ -8630,10 +8979,11 @@ ${JSON.stringify(currentListForAi)}
 
       } catch (err) {
         console.error('AI 识别小票失败:', err);
+        const errMsg = String((err && err.message) || err || '识别失败');
         if (statusEl) {
-          statusEl.innerHTML = `<span style="color:#e11d48; font-size: 11px; line-height: 1.4; display:block;">⚠️ ${err.message}</span>`;
+          statusEl.innerHTML = `<span style="color:#ff9e9e; font-size: 11px; line-height: 1.4; display:block;">⚠️ ${escapeHtml(errMsg)}</span>`;
         }
-        showModalToast('⚠️ 识图提示：' + (err.message.includes('纯文本模型') ? '模型不支持识图' : '识别失败'));
+        showModalToast('⚠️ 识图提示：' + (errMsg.includes('不支持直接识图') ? '模型不支持识图' : '识别失败'));
       }
     }
 
@@ -8655,7 +9005,7 @@ ${JSON.stringify(currentListForAi)}
       const dataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(svgReceipt);
       displayReceiptImage(dataUrl, '【示例小票】汪汪咖啡外卖单.png');
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateStr();
       const demoItems = [
         { flowType: 'expense', amount: 28.50, type1: '喝', type2: '汪汪咖啡店 · 生椰拿铁', date: todayStr },
         { flowType: 'expense', amount: 22.00, type1: '吃', type2: '汪汪咖啡店 · 海盐芝士蛋糕', date: todayStr }
@@ -8724,7 +9074,7 @@ ${JSON.stringify(currentListForAi)}
       // 将当前登录用户置于默认列表首位，保证当前登录人优先
       const defaults = [curMember, '猫大王', '肉大王'];
       const memberList = Array.from(new Set([...defaults, ...existingMembers]));
-      sel.innerHTML = memberList.map(m => `<option value="${m}">${m}</option>`).join('');
+      sel.innerHTML = memberList.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
 
       if (selectedVal && memberList.includes(selectedVal)) {
         sel.value = selectedVal;
@@ -9006,6 +9356,7 @@ ${JSON.stringify(currentListForAi)}
         const index = configs.findIndex(c => c.id === id);
         if (index !== -1) {
           configs[index] = { id, name, apiKey, model, endpoint };
+          localStorage.setItem('lc_ai_selected_id', id);
         }
       } else {
         const newId = 'model_' + Date.now();
@@ -9158,6 +9509,7 @@ ${JSON.stringify(currentListForAi)}
         chosenCategory = '其他';
       }
 
+      const existing = id ? allExpenses.find(e => e.id === id) : null;
       const payload = {
         date: dateVal,
         type1: chosenCategory,
@@ -9168,25 +9520,35 @@ ${JSON.stringify(currentListForAi)}
         updated_at: new Date().toISOString()
       };
 
-      // 仅当用户明确标记了冲动消费或填写了备注时才传入扩展字段；如云端表尚未定义这些列，executeDbOperation 会自动剥离并平稳重试
+      // 支持普通备注（收入也可写备注）：优先写入 note 列；若数据库暂未建 note 列，自动降级写入 waste_note
+      if (noteVal) {
+        payload.note = noteVal;
+      } else if (id) {
+        payload.note = '';
+      }
+
       if (!isIncome) {
         if (isWaste) {
           payload.waste_amount = cleanAmount;
           payload.is_reviewed = true;
         } else if (id) {
-          // 编辑旧记录且用户取消了冲动勾选
+          // 若原本标了浪费现在取消勾选，归零并保留已复盘；否则保留原来的复盘状态
           payload.waste_amount = 0;
-          payload.is_reviewed = false;
+          payload.is_reviewed = existing ? (existing.wasteAmount > 0 ? true : !!existing.isReviewed) : false;
         }
-        if (noteVal) {
-          payload.waste_note = noteVal;
-        } else if (id) {
-          payload.waste_note = '';
+        if (unsupportedDbColumns.has('note')) {
+          if (noteVal) payload.waste_note = noteVal;
+          else if (id && existing && !existing.wasteAmount) payload.waste_note = '';
         }
-      } else if (id) {
-        payload.waste_amount = 0;
-        payload.waste_note = '';
-        payload.is_reviewed = true;
+      } else {
+        if (id) {
+          payload.waste_amount = 0;
+          payload.is_reviewed = true;
+        }
+        if (unsupportedDbColumns.has('note')) {
+          if (noteVal) payload.waste_note = noteVal;
+          else if (id) payload.waste_note = '';
+        }
       }
 
       // === 立即锁定提交状态，显示加载反馈，杜绝连续点击与误以为没反应 ===
@@ -9207,9 +9569,12 @@ ${JSON.stringify(currentListForAi)}
         let createdTime = new Date().toISOString();
 
         if (id) {
-          const { error } = await executeDbOperation('update', payload, id);
+          let { error } = await executeDbOperation('update', payload, id);
+          if (!error && unsupportedDbColumns.has('note') && payload.waste_note === undefined && (noteVal || (existing && !existing.wasteAmount))) {
+            const fallbackRes = await executeDbOperation('update', { waste_note: noteVal }, id);
+            error = fallbackRes.error;
+          }
           if (error) throw error;
-          const existing = allExpenses.find(e => e.id === id);
           if (existing && existing.createdAt) {
             createdTime = existing.createdAt;
           }
@@ -9219,10 +9584,16 @@ ${JSON.stringify(currentListForAi)}
           payload.created_at = createdTime;
           const { error } = await executeDbOperation('insert', payload);
           if (error) throw error;
+          if (unsupportedDbColumns.has('note') && noteVal) {
+            await executeDbOperation('update', { waste_note: noteVal }, savedId);
+          }
         }
 
         // === 核心性能优化：本地增量合入，不再清空缓存强制全量请求 2000 条数据 ===
         const memberDisplay = memberName || (OWNER_ID_MAP[ownerId] || (ownerId && ownerId.startsWith('user_') ? ownerId.replace('user_', '') : '其他'));
+        const resolvedWasteNote = (payload.waste_note !== undefined)
+          ? payload.waste_note
+          : (unsupportedDbColumns.has('note') ? noteVal : (existing ? (existing.wasteNote || '') : ''));
         const newRecordItem = normalizeRecord({
           id: savedId,
           date: String(payload.date),
@@ -9233,11 +9604,13 @@ ${JSON.stringify(currentListForAi)}
           username: memberDisplay,
           createdAt: createdTime,
           category: isIncome ? 'income' : 'expense',
-          wasteAmount: parseFloat(payload.waste_amount) || 0,
-          wasteNote: payload.waste_note || '',
-          isReviewed: isIncome ? true : (payload.is_reviewed || false)
+          wasteAmount: isIncome ? 0 : (isWaste ? cleanAmount : 0),
+          note: noteVal,
+          wasteNote: resolvedWasteNote,
+          isReviewed: isIncome ? true : (isWaste ? true : (existing ? (existing.wasteAmount > 0 ? true : !!existing.isReviewed) : false))
         });
 
+        bumpMutationVersion();
         if (id) {
           const idx = allExpenses.findIndex(e => e.id === id);
           if (idx !== -1) {
@@ -9276,6 +9649,7 @@ ${JSON.stringify(currentListForAi)}
       try {
         const { error } = await sbClient.from(SUPABASE_TABLE).delete().eq('id', id);
         if (error) throw error;
+        bumpMutationVersion();
         allExpenses = allExpenses.filter(e => e.id !== id);
         saveExpensesToCache(allExpenses);
         renderExpenses();
@@ -9289,6 +9663,7 @@ ${JSON.stringify(currentListForAi)}
       try {
         const { error } = await sbClient.from(SUPABASE_TABLE).delete().in('id', ids);
         if (error) throw error;
+        bumpMutationVersion();
         allExpenses = allExpenses.filter(e => !ids.includes(e.id));
         saveExpensesToCache(allExpenses);
         renderExpenses();
@@ -9332,7 +9707,7 @@ ${JSON.stringify(currentListForAi)}
       document.getElementById('modalAmount').value = item.amount || '';
 
       if (document.getElementById('modalNote')) {
-        document.getElementById('modalNote').value = item.wasteNote || '';
+        document.getElementById('modalNote').value = getRecordDisplayNote(item);
       }
       if (document.getElementById('modalWaste')) {
         document.getElementById('modalWaste').checked = (item.wasteAmount > 0 || item.isWaste);
@@ -9388,12 +9763,12 @@ ${JSON.stringify(currentListForAi)}
       selectModalCategory(currentModalCategory);
 
       const now = new Date();
-      const localNowStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const localNowStr = getLocalDateStr(now);
       document.getElementById('modalDate').value = localNowStr;
       document.getElementById('modalType2').value = item.type2 || '';
       document.getElementById('modalAmount').value = item.amount || '';
 
-      if (document.getElementById('modalNote')) document.getElementById('modalNote').value = item.wasteNote || '';
+      if (document.getElementById('modalNote')) document.getElementById('modalNote').value = getRecordDisplayNote(item);
       if (document.getElementById('modalWaste')) document.getElementById('modalWaste').checked = false;
 
       let memberDisplay = item.username;
@@ -9424,12 +9799,12 @@ ${JSON.stringify(currentListForAi)}
       const input = document.getElementById('customBudgetInput');
       if (input) input.value = currentBudget || 9000;
 
-      // 实时计算当前统计月份的实际消费
+      // 实时计算当前统计月份的实际消费 (仅统计支出，排除收入)
       const targetMonth = selectedChartMonth || currentGlobalMonth;
       let monthSpent = 0;
       if (Array.isArray(allExpenses) && targetMonth) {
         allExpenses.forEach(e => {
-          if (e.statMonth === targetMonth) {
+          if (e.statMonth === targetMonth && !isRecordIncome(e)) {
             monthSpent += (Number(e.amount) || 0);
           }
         });
@@ -9507,7 +9882,7 @@ ${JSON.stringify(currentListForAi)}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const nowStr = new Date().toISOString().substring(0, 10);
+      const nowStr = getLocalDateStr();
       a.download = `家庭支出明细_${nowStr}.csv`;
       a.click();
       URL.revokeObjectURL(url);
@@ -9543,7 +9918,7 @@ ${JSON.stringify(currentListForAi)}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const nowStr = new Date().toISOString().substring(0, 10);
+      const nowStr = getLocalDateStr();
       a.download = `家庭账目全量备份_${nowStr}.json`;
       a.click();
       URL.revokeObjectURL(url);
@@ -9580,10 +9955,14 @@ ${JSON.stringify(currentListForAi)}
             return alert('备份文件中没有账单数据');
           }
 
-          // 去重逻辑：比对已存在的账单
-          // 相同日期(前10位)、一级分类、二级描述、金额 视为重复记录
+          // 去重逻辑：比对已存在的账单 (包含记账人，避免误删同天同价不同人的账单)
+          const normMember = (u) => {
+            if (u === 'rourou622') return '肉大王';
+            if (u === 'hundun') return '猫大王';
+            return String(u || '').trim();
+          };
           const existingKeySet = new Set(allExpenses.map(item =>
-            `${String(item.date).substring(0, 10)}_${item.type1}_${item.type2 || ''}_${item.amount}`
+            `${String(item.date).substring(0, 10)}_${item.type1}_${item.type2 || ''}_${item.amount}_${normMember(item.username || getCurrentLoggedInMemberName())}`
           ));
 
           const newItems = [];
@@ -9594,22 +9973,28 @@ ${JSON.stringify(currentListForAi)}
             const amount = parseFloat(item.amount);
             if (!dateStr || isNaN(amount) || !item.type1) continue;
 
-            const key = `${dateStr}_${item.type1}_${item.type2 || ''}_${amount}`;
+            const memberName = normMember(item.username || getCurrentLoggedInMemberName());
+            const cleanAmt = Math.round(amount * 100) / 100;
+            const key = `${dateStr}_${item.type1}_${item.type2 || ''}_${cleanAmt}_${memberName}`;
             if (existingKeySet.has(key)) {
               duplicateCount++;
             } else {
               existingKeySet.add(key); // 避免文件自身内部重复
               const isInc = isRecordIncome(item);
+              const ownerId = NAME_TO_OWNER_ID[memberName] || (memberName ? ('user_' + memberName) : currentUser.id);
               newItems.push({
                 date: dateStr,
                 type1: item.type1,
                 type2: item.type2 || '',
-                amount: Math.round(amount * 100) / 100,
+                amount: cleanAmt,
                 familyId: MY_FAMILY_ID,
+                ownerId,
                 category: isInc ? 'income' : 'expense',
                 isReviewed: isInc ? true : !!item.isReviewed,
                 wasteAmount: isInc ? 0 : (parseFloat(item.wasteAmount) || 0),
-                wasteNote: isInc ? '' : (item.wasteNote || '')
+                note: item.note || '',
+                wasteNote: item.wasteNote || '',
+                createdAt: item.createdAt || new Date().toISOString()
               });
             }
           }
@@ -9627,31 +10012,53 @@ ${JSON.stringify(currentListForAi)}
           );
           if (!confirmed) return;
 
-          // 分批上传（每批 100 条）
+          // 分批上传（每批 100 条），自动兼容剔除尚未建立的扩展列
           const chunkSize = 100;
           let savedCount = 0;
 
           for (let i = 0; i < newItems.length; i += chunkSize) {
             const chunk = newItems.slice(i, i + chunkSize);
-            const rows = chunk.map(d => ({
-              id: 'bak_' + Date.now() + Math.random().toString(36).substring(2, 6),
-              date: d.date,
-              type1: d.type1,
-              type2: d.type2 || '',
-              amount: d.amount,
-              family_id: MY_FAMILY_ID,
-              owner_id: currentUser.id,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString()
-            }));
-            const { error } = await sbClient.from(SUPABASE_TABLE).insert(rows);
-            if (error) throw error;
+            let rows = chunk.map(d => {
+              const r = {
+                id: 'bak_' + Date.now() + Math.random().toString(36).substring(2, 6),
+                date: d.date,
+                type1: d.type1,
+                type2: d.type2 || '',
+                amount: d.amount,
+                family_id: MY_FAMILY_ID,
+                owner_id: d.ownerId,
+                is_reviewed: d.isReviewed,
+                waste_amount: d.wasteAmount,
+                waste_note: d.wasteNote || '',
+                note: d.note || '',
+                created_at: d.createdAt,
+                updated_at: new Date().toISOString()
+              };
+              for (const col of unsupportedDbColumns) delete r[col];
+              return r;
+            });
+
+            let retries = 4;
+            while (retries > 0) {
+              const { error } = await sbClient.from(SUPABASE_TABLE).insert(rows);
+              if (!error) break;
+              const match = error.message && error.message.match(/Could not find the '([^']+)' column/i);
+              if (match && match[1]) {
+                markColumnUnsupported(match[1]);
+                rows = rows.map(r => { const copy = { ...r }; delete copy[match[1]]; return copy; });
+                retries--;
+                continue;
+              }
+              throw error;
+            }
             savedCount += chunk.length;
           }
 
-          alert(`✅ 导入成功！已成功恢复并同步 ${savedCount} 条新记录。`);
+          bumpMutationVersion();
+          try { localStorage.removeItem(CACHE_KEY_EXPENSES); } catch (e) {}
           allExpenses = [];
           await renderExpenses();
+          alert(`✅ 导入成功！已成功恢复并同步 ${savedCount} 条新记录。`);
 
         } catch (err) {
           console.error(err);
@@ -9670,6 +10077,7 @@ ${JSON.stringify(currentListForAi)}
     let retroList = [];
     let retroIndex = 0;
     let retroScope = 'unreviewed'; // unreviewed | all
+    let isRetroAnimating = false;
 
     function getStatMonthRangeText(statMonth) {
       if (!statMonth || !statMonth.includes('-')) return '';
@@ -9690,7 +10098,7 @@ ${JSON.stringify(currentListForAi)}
           hint.textContent = '';
         } else {
           const range = typeof getStatMonthRangeText === 'function' ? getStatMonthRangeText(val) : '';
-          hint.innerHTML = '📅 账期范围：<strong>' + range + '</strong> (上月5号至本月4号)';
+          hint.innerHTML = '📅 账期范围：<strong>' + range + '</strong> (当期5号至次月4号)';
         }
       }
 
@@ -9770,11 +10178,11 @@ ${JSON.stringify(currentListForAi)}
         retroIsDragging = false;
         card.style.transition = 'transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.15), opacity 0.35s ease';
 
-        if (retroCurrentDeltaX < -80) {
+        if (!isRetroAnimating && retroCurrentDeltaX < -80) {
           card.classList.add('swiped-left');
           if (stampWaste) stampWaste.style.opacity = '1';
           triggerWasteAction();
-        } else if (retroCurrentDeltaX > 80) {
+        } else if (!isRetroAnimating && retroCurrentDeltaX > 80) {
           if (stampPass) stampPass.style.opacity = '1';
           handleRetroSwipe('pass');
         } else {
@@ -9951,6 +10359,7 @@ ${JSON.stringify(currentListForAi)}
       }
 
       retroIndex = 0;
+      isRetroAnimating = false;
       document.getElementById('retroSetupPanel').style.display = 'none';
       document.getElementById('retroRunningArea').style.display = 'flex';
       renderRetroCard();
@@ -10032,7 +10441,7 @@ ${JSON.stringify(currentListForAi)}
 
       // 备注 caption
       const captionEl = document.getElementById('retroNoteCaption');
-      const noteContent = item.wasteNote || item.note || item.remark || '';
+      const noteContent = getRecordDisplayNote(item);
       if (captionEl) {
         if (noteContent) {
           captionEl.style.display = 'block';
@@ -10083,6 +10492,7 @@ ${JSON.stringify(currentListForAi)}
     }
 
     function prevRetroCard() {
+      if (isRetroAnimating) return;
       if (retroIndex > 0) {
         retroIndex--;
         renderRetroCard();
@@ -10090,6 +10500,7 @@ ${JSON.stringify(currentListForAi)}
     }
 
     function nextRetroCard() {
+      if (isRetroAnimating) return;
       if (retroIndex < retroList.length) {
         retroIndex++;
         renderRetroCard();
@@ -10097,28 +10508,39 @@ ${JSON.stringify(currentListForAi)}
     }
 
     async function handleRetroSwipe(action) {
-      if (retroIndex >= retroList.length) return;
+      if (isRetroAnimating || retroIndex >= retroList.length) return;
       const item = retroList[retroIndex];
       const card = document.getElementById('retroCard');
 
       if (action === 'pass') {
-        // 必需品：右滑动画
+        isRetroAnimating = true;
         if (card) {
           card.classList.add('swiped-right');
         }
 
         // 保存状态：isReviewed = true, wasteAmount = 0
-        await updateExpenseStatus(item.id, { isReviewed: true, wasteAmount: 0 });
+        const ok = await updateExpenseStatus(item.id, { isReviewed: true, wasteAmount: 0 });
+        if (!ok) {
+          if (card) {
+            card.classList.remove('swiped-right');
+            card.style.transform = '';
+            const stampPass = document.getElementById('stampPass');
+            if (stampPass) stampPass.style.opacity = '0';
+          }
+          isRetroAnimating = false;
+          return;
+        }
 
         setTimeout(() => {
           retroIndex++;
+          isRetroAnimating = false;
           renderRetroCard();
         }, 300);
       }
     }
 
     function triggerWasteAction() {
-      if (retroIndex >= retroList.length) return;
+      if (isRetroAnimating || retroIndex >= retroList.length) return;
       const item = retroList[retroIndex];
       const defaultVal = item.wasteAmount > 0 ? item.wasteAmount : item.amount;
       const inputEl = document.getElementById('retroWasteInput');
@@ -10150,9 +10572,11 @@ ${JSON.stringify(currentListForAi)}
         const stampWaste = document.getElementById('stampWaste');
         if (stampWaste) stampWaste.style.opacity = '0';
       }
+      isRetroAnimating = false;
     }
 
     async function confirmWasteAction() {
+      if (isRetroAnimating || retroIndex >= retroList.length) return;
       const inputEl = document.getElementById('retroWasteInput');
       const val = parseFloat(inputEl ? inputEl.value : '0');
       const noteEl = document.getElementById('retroWasteNote');
@@ -10160,8 +10584,13 @@ ${JSON.stringify(currentListForAi)}
 
       if (isNaN(val) || val < 0) return alert('请输入有效金额');
 
+      isRetroAnimating = true;
       const item = retroList[retroIndex];
-      await updateExpenseStatus(item.id, { isReviewed: true, wasteAmount: val, wasteNote: note });
+      const ok = await updateExpenseStatus(item.id, { isReviewed: true, wasteAmount: val, wasteNote: note });
+      if (!ok) {
+        isRetroAnimating = false;
+        return;
+      }
 
       const layer = document.getElementById('retroInputLayer');
       if (layer) layer.classList.remove('active');
@@ -10173,28 +10602,37 @@ ${JSON.stringify(currentListForAi)}
 
       setTimeout(() => {
         retroIndex++;
+        isRetroAnimating = false;
         renderRetroCard();
       }, 300);
     }
 
     async function updateExpenseStatus(id, updates) {
-      // 1. 本地更新
       const idx = allExpenses.findIndex(e => e.id === id);
+      const prevSnapshot = idx !== -1 ? { ...allExpenses[idx] } : null;
       if (idx !== -1) {
         Object.assign(allExpenses[idx], updates);
       }
 
-      // 2. 云端更新
       try {
         const payload = {};
         if (updates.wasteAmount !== undefined) payload.waste_amount = updates.wasteAmount;
         if (updates.wasteNote !== undefined) payload.waste_note = updates.wasteNote;
         if (updates.isReviewed !== undefined) payload.is_reviewed = updates.isReviewed;
         if (Object.keys(payload).length > 0 && sbClient) {
-          executeDbOperation('update', payload, id).catch(err => console.warn('更新复盘字段失败:', err));
+          const { error } = await executeDbOperation('update', payload, id);
+          if (error) throw error;
         }
+        bumpMutationVersion();
+        saveExpensesToCache(allExpenses);
+        return true;
       } catch (e) {
         console.warn('updateExpenseStatus error:', e);
+        if (idx !== -1 && prevSnapshot) {
+          allExpenses[idx] = prevSnapshot;
+        }
+        showGlobalToast('⚠️ 保存复盘状态失败：' + (e.message || '请检查网络后重试'), 3500);
+        return false;
       }
     }
 
@@ -10204,8 +10642,9 @@ ${JSON.stringify(currentListForAi)}
       if (runningArea) runningArea.style.display = 'none';
       if (summary) summary.style.display = 'block';
 
-      const totalItems = retroList.length;
-      let totalAmount = 0;
+      let reviewedCount = 0;
+      let reviewedTotal = 0;
+      let skippedCount = 0;
       let wasteCount = 0;
       let wasteTotal = 0;
       let passCount = 0;
@@ -10213,22 +10652,31 @@ ${JSON.stringify(currentListForAi)}
 
       retroList.forEach(item => {
         const amt = Number(item.amount) || 0;
-        totalAmount += amt;
         const wVal = Number(item.wasteAmount) || 0;
         if (wVal > 0) {
+          const clampedWaste = Math.min(wVal, amt);
+          reviewedCount++;
+          reviewedTotal += amt;
           wasteCount++;
-          wasteTotal += wVal;
-        } else {
+          wasteTotal += clampedWaste;
+          if (amt > clampedWaste) {
+            passTotal += (amt - clampedWaste);
+          }
+        } else if (item.isReviewed) {
+          reviewedCount++;
+          reviewedTotal += amt;
           passCount++;
           passTotal += amt;
+        } else {
+          skippedCount++;
         }
       });
 
       const totalCountEl = document.getElementById('retroSummaryTotalCount');
-      if (totalCountEl) totalCountEl.innerText = `${totalItems} 笔`;
+      if (totalCountEl) totalCountEl.innerText = `${reviewedCount} 笔${skippedCount > 0 ? ` (跳过${skippedCount})` : ''}`;
 
       const totalAmtEl = document.getElementById('retroSummaryTotalAmount');
-      if (totalAmtEl) totalAmtEl.innerText = `¥ ${formatMoney(totalAmount)}`;
+      if (totalAmtEl) totalAmtEl.innerText = `¥ ${formatMoney(reviewedTotal)}`;
 
       const passCountEl = document.getElementById('retroSummaryPassCount');
       if (passCountEl) passCountEl.innerText = `${passCount} 笔`;
@@ -10242,8 +10690,8 @@ ${JSON.stringify(currentListForAi)}
       const wasteTotalEl = document.getElementById('retroTotalWaste') || document.getElementById('retroSummaryWaste');
       if (wasteTotalEl) wasteTotalEl.innerText = `¥ ${formatMoney(wasteTotal)}`;
 
-      // 自律评分计算 (0 ~ 100)
-      const wasteRatio = totalItems > 0 ? (wasteCount / totalItems) : 0;
+      // 自律评分计算：按金额占比扣分 (0 ~ 100)
+      const wasteRatio = reviewedTotal > 0 ? (wasteTotal / reviewedTotal) : 0;
       const score = Math.max(0, Math.min(100, Math.round(100 - (wasteRatio * 100))));
 
       const scoreTitle = document.getElementById('posterScoreTitle');
@@ -10278,6 +10726,7 @@ ${JSON.stringify(currentListForAi)}
 
     function restartRetroReview() {
       retroIndex = 0;
+      isRetroAnimating = false;
       const summary = document.getElementById('retroSummary');
       const runningArea = document.getElementById('retroRunningArea');
       if (summary) summary.style.display = 'none';
@@ -10345,6 +10794,7 @@ ${JSON.stringify(currentListForAi)}
     let wasteListFiltered = [];
 
     function openWasteListModal() {
+      wasteListCurrentPage = 1;
       document.getElementById('wasteListModal').classList.add('active');
 
       // 填充月份 Filter (标注周期)
@@ -10415,19 +10865,21 @@ ${JSON.stringify(currentListForAi)}
 
       pageData.forEach(item => {
         const div = document.createElement('div');
-        div.style.cssText = 'background:#f9f9f9; border-radius:12px; padding:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start;';
+        div.className = 'waste-list-card';
+        const safeId = escapeAttr(item.id);
+        const safeHtmlId = escapeHtml(item.id);
 
         div.innerHTML = `
-             <div style="flex:1;">
-                <div style="font-weight:bold; color:#37474f; font-size:1rem; margin-bottom:4px;">${item.type1} <span style="font-weight:normal; color:#90a4ae; font-size:0.9rem;">(${item.date.substring(5, 10)})</span></div>
-                <div style="color:#78909c; font-size:0.9rem; margin-bottom:8px;">${item.type2 || '无描述'}</div>
-                <div style="background:#fff3e0; color:#e65100; padding:8px; border-radius:8px; font-size:0.9rem; line-height:1.4;">
-                   <span style="font-weight:bold;">📝 反省:</span> <span id="note-text-${item.id}">${item.wasteNote || '暂无备注'}</span>
+             <div style="flex:1; min-width:0;">
+                <div class="waste-list-title">${escapeHtml(item.type1)} <span class="waste-list-date">(${escapeHtml(String(item.date || '').substring(5, 10))})</span></div>
+                <div class="waste-list-sub">${escapeHtml(item.type2 || '无描述')}</div>
+                <div class="waste-list-note-box">
+                   <span style="font-weight:bold;">📝 反省:</span> <span id="note-text-${safeHtmlId}">${escapeHtml(item.wasteNote || '暂无备注')}</span>
                 </div>
              </div>
-             <div style="text-align:right; margin-left:15px; display:flex; flex-direction:column; align-items:flex-end;">
-                <div style="font-weight:bold; color:#c62828; font-size:1.1rem; margin-bottom:5px;" id="amount-text-${item.id}">¥ ${formatMoney(item.wasteAmount)}</div>
-                <button class="action-btn-small" style="background:white; border:1px solid #ddd; color:#607d8b;" onclick="openEditNote('${item.id}')">✏️ 修改</button>
+             <div style="text-align:right; margin-left:12px; display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0;">
+                <div class="waste-list-amount" id="amount-text-${safeHtmlId}">¥ ${formatMoney(item.wasteAmount)}</div>
+                <button type="button" class="waste-list-edit-btn" onclick="openEditNote('${safeId}')">✏️ 修改</button>
              </div>
           `;
         container.appendChild(div);

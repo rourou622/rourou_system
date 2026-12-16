@@ -4012,6 +4012,41 @@
         min-height: 38px;
       }
     }
+
+    .badge-batch {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--old-bg);
+      color: var(--old);
+      border: 1px solid var(--old-border);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .badge-fifo {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--soon-bg);
+      color: var(--soon);
+      border: 1px solid var(--soon-border);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .review-load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
   </style>
   <style id="hero-art-asset">
     :root {
@@ -4701,10 +4736,10 @@
             <svg class="icon" aria-hidden="true">
               <use href="#icon-search" />
             </svg>
-            <input type="text" id="searchInput" placeholder="搜索物品名称 / 编号 / 位置 / 记录人 / 开封..." oninput="renderApp()">
+            <input type="text" id="searchInput" placeholder="搜索物品名称 / 编号 / 位置 / 记录人 / 开封..." oninput="handleInventorySearchInput()">
           </div>
 
-          <select class="select-wrap" id="sortSelect" onchange="renderApp()">
+          <select class="select-wrap" id="sortSelect" onchange="renderApp({ activePageOnly: true })">
             <option value="expiry_asc">过期时间：由近到远</option>
             <option value="expiry_desc">过期时间：由远到近</option>
             <option value="produce_desc">生产日期：最新优先</option>
@@ -4715,7 +4750,7 @@
           </select>
 
           <div class="location-filter-wrap">
-            <select class="select-wrap" id="locationFilter" onchange="renderApp()">
+            <select class="select-wrap" id="locationFilter" onchange="renderApp({ activePageOnly: true })">
               <option value="">全部存放位置</option>
               <option value="冷藏室">冷藏室</option>
               <option value="冷冻室">冷冻室</option>
@@ -5518,6 +5553,7 @@
     // 0. 常量定义与存储 Key (保持 100% 兼容)
     // ==========================================
     const STORAGE_KEY_PRODUCTS = 'shelf_life_products_v2';
+    const STORAGE_KEY_HAS_CLOUD_SYNCED = 'shelf_life_has_cloud_synced_v1';
     const STORAGE_KEY_HISTORY = 'shelf_life_history_v2';
     const STORAGE_KEY_HISTORY_META = 'shelf_life_history_meta_v2';
     const SB_HISTORY_ROW_ID = 'history_v2';
@@ -5585,6 +5621,7 @@
 
     let sbClient = null;
     let historySyncQueue = Promise.resolve();
+    let lastCloudSyncAt = 0;
     let state = {
       currentPage: 'overview', // 'overview' | 'inventory' | 'review'
       products: [],
@@ -5601,6 +5638,7 @@
       reviewPeriod: 'all',     // 'all' | 'month' | 'year'
       reviewMonth: '',
       reviewYear: '',
+      reviewTimelineLimit: 40,
       isSupabaseConnected: false,
       isSupabaseConnecting: false,
       supabaseStatusReason: '尚未连接云端数据集',
@@ -5967,6 +6005,14 @@
         }
       });
       state.pendingSyncPromise = syncWithSupabase(false);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (!sbClient || state.isSupabaseConnecting) return;
+        if (Date.now() - lastCloudSyncAt < 30000) return;
+        if (pendingQuantitySyncMap.size > 0) return;
+        if (document.querySelector('.modal-backdrop.active, .modal-overlay.active')) return;
+        state.pendingSyncPromise = syncWithSupabase(false);
+      });
     });
 
     window.addEventListener('hashchange', syncPageFromHash);
@@ -6037,21 +6083,52 @@
     }
 
     // ==========================================
-    // 2. 状态判定算法 (新鲜 1/3 · 陈旧 1/3~2/3 · 临期 2/3~100% · 过期 >100%)
+    // 2. 本地日期安全计算与四阶段状态判定算法
     // ==========================================
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const m = String(dateStr).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (!m) return null;
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const d = parseInt(m[3], 10);
+      if (y < 1900 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, mo - 1, d);
+      dt.setHours(0, 0, 0, 0);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addCalendarDays(dateObj, days) {
+      const res = new Date(dateObj.getTime());
+      res.setDate(res.getDate() + (parseInt(days, 10) || 0));
+      res.setHours(0, 0, 0, 0);
+      return res;
+    }
+
+    function diffCalendarDays(fromDate, toDate) {
+      return Math.round((toDate.getTime() - fromDate.getTime()) / 86400000);
+    }
+
     function calculateStatus(produceDateStr, shelfLifeDays, purchaseDateStr, openedInfo = {}) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const pDate = new Date(produceDateStr);
-      pDate.setHours(0, 0, 0, 0);
-
+      const pDate = parseLocalDate(produceDateStr) || new Date(today.getTime());
       const totalLife = Math.max(1, parseInt(shelfLifeDays, 10) || 1);
-      const origEDate = new Date(pDate.getTime() + totalLife * 86400000);
+      const origEDate = addCalendarDays(pDate, totalLife);
       let eDate = origEDate;
 
-      const origElapsedDays = Math.floor((today.getTime() - pDate.getTime()) / 86400000);
-      let ratio = origElapsedDays / totalLife;
+      const origElapsedDays = diffCalendarDays(pDate, today);
+      const origRatio = origElapsedDays / totalLife;
+      let ratio = origRatio;
       let isOpenedActive = false;
       let openedDaysLeft = null;
       let openedElapsedDays = null;
@@ -6061,19 +6138,19 @@
       const openedShelfLife = openedInfo ? (parseInt(openedInfo.openedShelfLife, 10) || 0) : 0;
 
       if (isOpened && openedDate && openedShelfLife > 0) {
-        const oDate = new Date(openedDate);
-        oDate.setHours(0, 0, 0, 0);
-        const openedEDate = new Date(oDate.getTime() + openedShelfLife * 86400000);
+        const oDate = parseLocalDate(openedDate) || new Date(today.getTime());
+        const openedEDate = addCalendarDays(oDate, openedShelfLife);
 
         eDate = openedEDate < origEDate ? openedEDate : origEDate;
         isOpenedActive = true;
-        openedElapsedDays = Math.floor((today.getTime() - oDate.getTime()) / 86400000);
-        openedDaysLeft = Math.ceil((openedEDate.getTime() - today.getTime()) / 86400000);
-        ratio = Math.max(0, openedElapsedDays / openedShelfLife);
+        openedElapsedDays = diffCalendarDays(oDate, today);
+        openedDaysLeft = diffCalendarDays(today, openedEDate);
+        const openedRatio = Math.max(0, openedElapsedDays / openedShelfLife);
+        // 避免原保质期已临期甚至快过期时，因为刚开封而把状态降级为“开封新鲜”
+        ratio = Math.max(origRatio, openedRatio);
       }
 
-      const diffMs = eDate.getTime() - today.getTime();
-      const daysLeft = Math.ceil(diffMs / 86400000);
+      const daysLeft = diffCalendarDays(today, eDate);
 
       let key = 'fresh';
       let text = isOpenedActive ? '开封新鲜' : '新鲜';
@@ -6098,10 +6175,7 @@
       }
 
       const progressPercent = Math.min(100, Math.max(0, Math.round(ratio * 100)));
-      const y = eDate.getFullYear();
-      const m = String(eDate.getMonth() + 1).padStart(2, '0');
-      const d = String(eDate.getDate()).padStart(2, '0');
-      const expireDateStr = `${y}-${m}-${d}`;
+      const expireDateStr = formatLocalDate(eDate);
 
       return {
         key,
@@ -6125,6 +6199,20 @@
     // ==========================================
     // 3. Supabase 连接与同步层 (真实校验 + 云端优先)
     // ==========================================
+    function isFatalSupabaseConfigError(err) {
+      const msg = ((err && (err.message || err.error_description || String(err))) || '').toLowerCase();
+      const status = err && (err.status || err.code);
+      if (status === 401 || status === 403 || status === '42P01') return true;
+      return (
+        msg.includes('invalid api key') ||
+        msg.includes('jwt') ||
+        msg.includes('apikey') ||
+        (msg.includes('relation') && msg.includes('does not exist')) ||
+        (msg.includes('could not find the table') && msg.includes('schema cache')) ||
+        msg.includes('42p01')
+      );
+    }
+
     function formatSupabaseErrorReason(err, tableName) {
       const msg = (err && (err.message || err.error_description || String(err))) || '未知错误';
       const lower = msg.toLowerCase();
@@ -6291,6 +6379,7 @@
 
         state.isSupabaseConnected = true;
         state.supabaseStatusReason = '已连接';
+        lastCloudSyncAt = Date.now();
         updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
         await Promise.all([taxonomySyncTask, historySyncTask]);
 
@@ -6301,29 +6390,36 @@
           if (data.length > 0 && Object.prototype.hasOwnProperty.call(data[0], 'quantity')) {
             clearSkipQuantityColumn(tableName);
           }
-          clearAllPendingQuantitySyncs();
-          if (data.length === 0 && state.products.length > 0) {
+          const hasSyncedOnce = localStorage.getItem(STORAGE_KEY_HAS_CLOUD_SYNCED) === '1';
+          if (data.length === 0 && state.products.length > 0 && !hasSyncedOnce) {
             renderApp();
             if (showNotify) notify(`已连接云端表【${tableName}】（当前为空，本地保留 ${state.products.length} 条记录，如需上云可点「推送本地到云端」）`);
             return true;
           }
-          state.products = data.map(row => ({
-            id: row.id,
-            code: row.code || '',
-            name: row.name || '',
-            type1: row.type1 || '食品',
-            quantity: normalizeQuantity(row.quantity, 1),
-            produceDate: row.produce_date || getTodayString(),
-            shelfLife: parseInt(row.shelf_life, 10) || 30,
-            purchaseDate: row.purchase_date || '',
-            expireDate: row.expire_date || '',
-            storageLocation: row.storage_location || '',
-            recorder: row.recorder || '肉大王',
-            isOpened: !!row.is_opened,
-            openedDate: row.opened_date || '',
-            openedShelfLife: parseInt(row.opened_shelf_life, 10) || 0,
-            note: row.note || ''
-          }));
+          localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1');
+          const localById = new Map(state.products.map(p => [p.id, p]));
+          state.products = data.map(row => {
+            const pendingQty = pendingQuantitySyncMap.get(row.id);
+            const localMatch = localById.get(row.id);
+            return {
+              id: row.id,
+              code: row.code || '',
+              name: row.name || '',
+              type1: row.type1 || '食品',
+              quantity: pendingQty ? pendingQty.latestQty : normalizeQuantity(row.quantity, 1),
+              produceDate: row.produce_date || getTodayString(),
+              shelfLife: parseInt(row.shelf_life, 10) || 30,
+              purchaseDate: row.purchase_date || '',
+              expireDate: row.expire_date || '',
+              storageLocation: row.storage_location || '',
+              recorder: row.recorder || '肉大王',
+              isOpened: !!row.is_opened,
+              openedDate: row.opened_date || '',
+              openedShelfLife: parseInt(row.opened_shelf_life, 10) || 0,
+              note: row.note || '',
+              createdAt: row.created_at || (localMatch && localMatch.createdAt) || ''
+            };
+          });
           saveProductsLocalCache();
           renderApp();
           if (showNotify) notify(`成功从 Supabase 同步了 ${data.length} 条数据！`);
@@ -6388,6 +6484,8 @@
         if (res.error) throw res.error;
         state.isSupabaseConnected = true;
         state.supabaseStatusReason = '已连接';
+        localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1');
+        lastCloudSyncAt = Date.now();
         updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
         renderApp();
         notify(`成功推送 ${rows.length} 件物品至 Supabase 云端！`);
@@ -6511,15 +6609,24 @@
 
     function cancelPendingQuantitySync(id) {
       const entry = pendingQuantitySyncMap.get(id);
-      if (entry) {
+      if (!entry) return;
+      if (entry.timer) {
         clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+      if (entry.inFlight) {
+        entry.cancelled = true;
+        entry.needsFlush = false;
+      } else {
         pendingQuantitySyncMap.delete(id);
       }
     }
 
     function clearAllPendingQuantitySyncs() {
-      pendingQuantitySyncMap.forEach(entry => clearTimeout(entry.timer));
-      pendingQuantitySyncMap.clear();
+      pendingQuantitySyncMap.forEach((entry, id) => {
+        if (entry.timer) clearTimeout(entry.timer);
+        if (!entry.inFlight) pendingQuantitySyncMap.delete(id);
+      });
     }
 
     function syncQuantityStepperDom(id, qty) {
@@ -6567,16 +6674,17 @@
 
     function renderQuantityStepperHtml(item, { compact = false } = {}) {
       const qty = normalizeQuantity(item && item.quantity, 1);
-      const safeId = escapeHtml(item.id);
+      const safeHtmlId = escapeHtml(item.id);
+      const safeJsId = escapeAttr(item.id);
       return `
-            <div class="qty-stepper ${compact ? 'is-compact' : ''}" data-qty-stepper="${safeId}">
-              <button type="button" class="qty-stepper-btn" data-qty-minus onclick="stepProductQuantity('${safeId}', -1)" ${qty <= 1 ? 'disabled title="已是最后 1 件，如需清理请点「吃完」或「删除」"' : 'title="数量减 1"'} aria-label="减少数量">−</button>
+            <div class="qty-stepper ${compact ? 'is-compact' : ''}" data-qty-stepper="${safeHtmlId}">
+              <button type="button" class="qty-stepper-btn" data-qty-minus onclick="stepProductQuantity('${safeJsId}', -1)" ${qty <= 1 ? 'disabled title="已是最后 1 件，如需清理请点「吃完」或「删除」"' : 'title="数量减 1"'} aria-label="减少数量">−</button>
               <input type="number" class="qty-stepper-input" min="1" step="1" inputmode="numeric" value="${qty}" data-committed-qty="${qty}" aria-label="商品数量"
                 onfocus="this.select()"
-                onkeydown="handleProductQtyKeydown(event, '${safeId}', this)"
-                onchange="commitProductQuantityInput('${safeId}', this)"
-                onblur="commitProductQuantityInput('${safeId}', this)">
-              <button type="button" class="qty-stepper-btn" data-qty-plus onclick="stepProductQuantity('${safeId}', 1)" title="数量加 1" aria-label="增加数量">+</button>
+                onkeydown="handleProductQtyKeydown(event, '${safeJsId}', this)"
+                onchange="commitProductQuantityInput('${safeJsId}', this)"
+                onblur="commitProductQuantityInput('${safeJsId}', this)">
+              <button type="button" class="qty-stepper-btn" data-qty-plus onclick="stepProductQuantity('${safeJsId}', 1)" title="数量加 1" aria-label="增加数量">+</button>
             </div>
           `;
     }
@@ -6626,39 +6734,65 @@
       if (!item) return;
       const normalized = normalizeQuantity(nextQty, 1);
       const curQty = normalizeQuantity(item.quantity, 1);
-      const existing = pendingQuantitySyncMap.get(id);
+      let entry = pendingQuantitySyncMap.get(id);
 
-      if (normalized === curQty) {
+      if (normalized === curQty && !entry) {
         syncQuantityStepperDom(id, curQty);
         return;
       }
 
-      const baselineQty = existing ? existing.baselineQty : curQty;
-      if (existing) clearTimeout(existing.timer);
+      if (!entry) {
+        entry = {
+          timer: null,
+          inFlight: false,
+          cancelled: false,
+          needsFlush: false,
+          confirmedQty: curQty,
+          latestQty: normalized,
+          seq: 1
+        };
+        pendingQuantitySyncMap.set(id, entry);
+      } else {
+        entry.cancelled = false;
+        entry.latestQty = normalized;
+        entry.seq++;
+        if (entry.timer) {
+          clearTimeout(entry.timer);
+          entry.timer = null;
+        }
+      }
 
       item.quantity = normalized;
       applyLocalQuantityState(id, normalized);
 
-      const timer = setTimeout(() => {
+      if (entry.inFlight) {
+        entry.needsFlush = true;
+        return;
+      }
+
+      entry.timer = setTimeout(() => {
         flushQuantitySync(id);
       }, 420);
-
-      pendingQuantitySyncMap.set(id, {
-        timer,
-        baselineQty,
-        latestQty: normalized
-      });
     }
 
     async function flushQuantitySync(id) {
       const entry = pendingQuantitySyncMap.get(id);
       if (!entry) return;
-      pendingQuantitySyncMap.delete(id);
+      if (entry.inFlight) {
+        entry.needsFlush = true;
+        return;
+      }
 
+      entry.timer = null;
       const item = state.products.find(p => p.id === id);
-      if (!item) return;
-      const targetQty = normalizeQuantity(item.quantity, 1);
-      if (targetQty === entry.baselineQty) {
+      if (!item || entry.cancelled) {
+        pendingQuantitySyncMap.delete(id);
+        return;
+      }
+
+      const targetQty = normalizeQuantity(entry.latestQty, 1);
+      if (targetQty === entry.confirmedQty && !entry.needsFlush) {
+        pendingQuantitySyncMap.delete(id);
         rerenderIfSortedByQuantity();
         return;
       }
@@ -6666,16 +6800,20 @@
       const revertQuantity = () => {
         const cur = state.products.find(p => p.id === id);
         if (!cur) return;
-        cur.quantity = entry.baselineQty;
-        applyLocalQuantityState(id, entry.baselineQty);
+        cur.quantity = entry.confirmedQty;
+        applyLocalQuantityState(id, entry.confirmedQty);
         rerenderIfSortedByQuantity();
       };
 
       if (!(await ensureDatasetConnectedForWrite('同步商品数量到云端'))) {
         revertQuantity();
+        pendingQuantitySyncMap.delete(id);
         return;
       }
 
+      entry.inFlight = true;
+      entry.needsFlush = false;
+      const sentSeq = entry.seq;
       const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
       updateHeaderSyncStatus('connecting', `正在更新「${item.name}」数量...`);
       try {
@@ -6687,10 +6825,17 @@
           })
           .eq('id', id);
 
+        entry.inFlight = false;
+        if (entry.cancelled) {
+          pendingQuantitySyncMap.delete(id);
+          return;
+        }
+
         if (error) {
           if (isMissingOptionalColumnError(error) && (error.message || '').toLowerCase().includes('quantity')) {
             markSkipQuantityColumn(tableName);
             revertQuantity();
+            pendingQuantitySyncMap.delete(id);
             updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
             await appAlert({
               title: '云端表缺少 quantity 字段',
@@ -6700,11 +6845,19 @@
             });
             return;
           }
+          if (entry.seq !== sentSeq) {
+            return flushQuantitySync(id);
+          }
           const reason = formatSupabaseErrorReason(error, tableName);
           revertQuantity();
-          state.isSupabaseConnected = false;
-          state.supabaseStatusReason = reason;
-          updateHeaderSyncStatus('error', reason);
+          pendingQuantitySyncMap.delete(id);
+          if (isFatalSupabaseConfigError(error)) {
+            state.isSupabaseConnected = false;
+            state.supabaseStatusReason = reason;
+            updateHeaderSyncStatus('error', reason);
+          } else {
+            updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+          }
           await appAlert({
             title: '数量同步至云端失败',
             message: `${reason}\n\n为确保云端与本地一致，已恢复原数量。`,
@@ -6714,16 +6867,35 @@
           return;
         }
 
+        entry.confirmedQty = targetQty;
+        if (entry.needsFlush || entry.latestQty !== targetQty) {
+          return flushQuantitySync(id);
+        }
+
+        pendingQuantitySyncMap.delete(id);
         updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
         rerenderIfSortedByQuantity();
         notify(`「${item.name}」数量已更新为 ${targetQty}`);
       } catch (e) {
+        entry.inFlight = false;
+        if (entry.cancelled) {
+          pendingQuantitySyncMap.delete(id);
+          return;
+        }
+        if (entry.seq !== sentSeq) {
+          return flushQuantitySync(id);
+        }
         console.warn('Quantity Sync Error:', e);
         const reason = formatSupabaseErrorReason(e, tableName);
         revertQuantity();
-        state.isSupabaseConnected = false;
-        state.supabaseStatusReason = reason;
-        updateHeaderSyncStatus('error', reason);
+        pendingQuantitySyncMap.delete(id);
+        if (isFatalSupabaseConfigError(e)) {
+          state.isSupabaseConnected = false;
+          state.supabaseStatusReason = reason;
+          updateHeaderSyncStatus('error', reason);
+        } else {
+          updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+        }
         await appAlert({
           title: '数量同步至云端失败',
           message: `${reason}\n\n为确保云端与本地一致，已恢复原数量。`,
@@ -6840,13 +7012,17 @@
       return msg.includes('column') && (msg.includes('not exist') || msg.includes('schema cache'));
     }
 
-    async function persistProduct(itemData, isNew = false, { optimistic = false, onOptimisticApplied = null } = {}) {
+    async function persistProduct(itemData, isNew = false, { optimistic = false, onOptimisticApplied = null, upsertOnConflict = false } = {}) {
       if (!(await ensureDatasetConnectedForWrite(isNew ? '添加商品信息' : '保存商品修改'))) {
         return false;
       }
       if (!isNew) cancelPendingQuantitySync(itemData.id);
 
-      const normalizedItem = { ...itemData, quantity: normalizeQuantity(itemData.quantity, 1) };
+      const normalizedItem = {
+        ...itemData,
+        quantity: normalizeQuantity(itemData.quantity, 1),
+        createdAt: itemData.createdAt || new Date().toISOString()
+      };
       const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
       let payload = applyOptionalColumnsPolicy(buildSupabaseRowPayload(normalizedItem), tableName);
 
@@ -6855,7 +7031,7 @@
 
       const applyLocalChange = () => {
         if (isNew) {
-          state.products.unshift(normalizedItem);
+          state.products = [normalizedItem, ...state.products.filter(p => p.id !== normalizedItem.id)];
         } else {
           const curIdx = state.products.findIndex(p => p.id === normalizedItem.id);
           if (curIdx !== -1) state.products[curIdx] = normalizedItem;
@@ -6886,25 +7062,29 @@
         notify(isNew ? `已添加「${normalizedItem.name}」，正在后台同步...` : `已更新「${normalizedItem.name}」，正在后台同步...`);
       }
 
+      const sendRequest = (rowPayload) => {
+        if (isNew && upsertOnConflict) return sbClient.from(tableName).upsert([rowPayload]);
+        if (isNew) return sbClient.from(tableName).insert([rowPayload]);
+        return sbClient.from(tableName).update(rowPayload).eq('id', normalizedItem.id);
+      };
+
       try {
-        let result;
-        if (isNew) {
-          result = await sbClient.from(tableName).insert([payload]);
-        } else {
-          result = await sbClient.from(tableName).update(payload).eq('id', normalizedItem.id);
-        }
+        let result = await sendRequest(payload);
         for (let attempt = 0; attempt < 2 && result.error && isMissingOptionalColumnError(result.error); attempt++) {
           markMissingOptionalColumnsFromError(result.error, tableName);
           payload = applyOptionalColumnsPolicy(buildSupabaseRowPayload(normalizedItem), tableName);
-          if (isNew) result = await sbClient.from(tableName).insert([payload]);
-          else result = await sbClient.from(tableName).update(payload).eq('id', normalizedItem.id);
+          result = await sendRequest(payload);
         }
         if (result.error) {
           const reason = formatSupabaseErrorReason(result.error, tableName);
           if (optimistic) rollbackLocalChange();
-          state.isSupabaseConnected = false;
-          state.supabaseStatusReason = reason;
-          updateHeaderSyncStatus('error', reason);
+          if (isFatalSupabaseConfigError(result.error)) {
+            state.isSupabaseConnected = false;
+            state.supabaseStatusReason = reason;
+            updateHeaderSyncStatus('error', reason);
+          } else {
+            updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+          }
           if (!optimistic) renderApp();
           await appAlert({
             title: '保存至云端数据集失败',
@@ -6920,9 +7100,13 @@
         console.warn('Supabase 网络或保存失败:', e);
         const reason = formatSupabaseErrorReason(e, tableName);
         if (optimistic) rollbackLocalChange();
-        state.isSupabaseConnected = false;
-        state.supabaseStatusReason = reason;
-        updateHeaderSyncStatus('error', reason);
+        if (isFatalSupabaseConfigError(e)) {
+          state.isSupabaseConnected = false;
+          state.supabaseStatusReason = reason;
+          updateHeaderSyncStatus('error', reason);
+        } else {
+          updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+        }
         if (!optimistic) renderApp();
         await appAlert({
           title: '保存至云端数据集失败',
@@ -6935,6 +7119,7 @@
         return false;
       }
 
+      localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1');
       if (optimistic) {
         updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
       } else {
@@ -6944,8 +7129,7 @@
     }
 
     async function removeProductRemote(id) {
-      if (!sbClient || !state.isSupabaseConnected) {
-        notify('数据集未连接，无法删除云端记录');
+      if (!(await ensureDatasetConnectedForWrite('删除云端商品记录'))) {
         return false;
       }
       const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
@@ -6953,9 +7137,13 @@
         const { error } = await sbClient.from(tableName).delete().eq('id', id);
         if (error) {
           const reason = formatSupabaseErrorReason(error, tableName);
-          state.isSupabaseConnected = false;
-          state.supabaseStatusReason = reason;
-          updateHeaderSyncStatus('error', reason);
+          if (isFatalSupabaseConfigError(error)) {
+            state.isSupabaseConnected = false;
+            state.supabaseStatusReason = reason;
+            updateHeaderSyncStatus('error', reason);
+          } else {
+            updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+          }
           renderApp();
           await appAlert({
             title: '云端删除失败',
@@ -6965,13 +7153,18 @@
           });
           return false;
         }
+        localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1');
         return true;
       } catch (e) {
         console.warn(e);
         const reason = formatSupabaseErrorReason(e, tableName);
-        state.isSupabaseConnected = false;
-        state.supabaseStatusReason = reason;
-        updateHeaderSyncStatus('error', reason);
+        if (isFatalSupabaseConfigError(e)) {
+          state.isSupabaseConnected = false;
+          state.supabaseStatusReason = reason;
+          updateHeaderSyncStatus('error', reason);
+        } else {
+          updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+        }
         renderApp();
         await appAlert({
           title: '云端删除失败',
@@ -7216,12 +7409,17 @@
           </button>
         `;
       }).join('');
+      const openedBtn = `
+        <button type="button" class="category-chip chip-opened ${state.openedOnly ? 'active' : ''}" id="chipOpenedOnly" onclick="toggleOpenedOnlyFilter()" title="仅显示已开封商品">
+          ${svgIcon('icon-seal-open')}<span>已开封</span>
+        </button>
+      `;
       const manageBtn = `
         <button type="button" class="category-chip manage-chip" onclick="openTaxonomyModal('categories')" title="自定义物品分类、图标与存放地点">
           ${svgIcon('icon-settings')}<span>管理</span>
         </button>
       `;
-      container.innerHTML = allBtn + catBtns + manageBtn;
+      container.innerHTML = allBtn + catBtns + openedBtn + manageBtn;
     }
 
     function renderLocationFilterOptions(productList = state.products) {
@@ -8062,6 +8260,46 @@
     // ==========================================
     let latestEnhancedList = [];
 
+    function normalizeProductBatchKey(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function computeBatchMetaMap(enhancedList) {
+      const grouped = new Map();
+      (enhancedList || []).forEach(p => {
+        const key = normalizeProductBatchKey(p.name);
+        if (!key) return;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(p);
+      });
+
+      const metaMap = new Map();
+      grouped.forEach(group => {
+        if (group.length < 2) return;
+        const totalQty = group.reduce((sum, item) => sum + normalizeQuantity(item.quantity, 1), 0);
+        const nonExpired = group.filter(item => item._stat && item._stat.key !== 'expired');
+        const candidates = nonExpired.length > 0 ? nonExpired : group;
+        const sorted = [...candidates].sort((a, b) => {
+          const da = a._stat ? a._stat.daysLeft : 0;
+          const db = b._stat ? b._stat.daysLeft : 0;
+          if (da !== db) return da - db;
+          const oa = a.isOpened ? 0 : 1;
+          const ob = b.isOpened ? 0 : 1;
+          if (oa !== ob) return oa - ob;
+          return String(a.produceDate || '').localeCompare(String(b.produceDate || ''));
+        });
+        const fifoId = sorted[0] ? sorted[0].id : null;
+        group.forEach(item => {
+          metaMap.set(item.id, {
+            totalBatches: group.length,
+            totalQty,
+            isFifoFirst: item.id === fifoId
+          });
+        });
+      });
+      return metaMap;
+    }
+
     function renderApp({ activePageOnly = false } = {}) {
       let countTotal = state.products.length;
       let countFresh = 0;
@@ -8069,7 +8307,7 @@
       let countNear = 0;
       let countExpired = 0;
 
-      latestEnhancedList = state.products.map(p => {
+      const rawEnhanced = state.products.map(p => {
         const stat = calculateStatus(p.produceDate, p.shelfLife, p.purchaseDate, {
           isOpened: p.isOpened,
           openedDate: p.openedDate,
@@ -8081,6 +8319,8 @@
         else if (stat.key === 'expired') countExpired++;
         return { ...p, _stat: stat };
       });
+      const batchMap = computeBatchMetaMap(rawEnhanced);
+      latestEnhancedList = rawEnhanced.map(p => ({ ...p, _batch: batchMap.get(p.id) || null }));
 
       const counts = { countTotal, countFresh, countAging, countNear, countExpired };
       state.latestCounts = counts;
@@ -8212,6 +8452,10 @@
                   ${visible.map(p => {
             const s = p._stat;
             const meta = getCategoryMeta(p.type1);
+            const safeId = escapeAttr(p.id);
+            const batchBadge = p._batch
+              ? `${p._batch.isFifoFirst ? `<span class="badge-fifo">⚡ 优先</span>` : ''}<span class="badge-batch">共${p._batch.totalBatches}批</span>`
+              : '';
             const subText = p.storageLocation ? `${escapeHtml(meta.label)} · ${escapeHtml(p.storageLocation)}` : escapeHtml(meta.label);
             return `
                       <tr>
@@ -8219,22 +8463,22 @@
                           <div class="item-cell">
                             <span class="item-icon ${meta.tone}">${svgIcon(meta.icon)}</span>
                             <div>
-                              <strong title="${escapeHtml(p.name)}">${escapeHtml(p.name)}${p.isOpened ? `<span class="badge-opened">已开封</span>` : ''}</strong>
+                              <strong title="${escapeHtml(p.name)}">${escapeHtml(p.name)}${p.isOpened ? `<span class="badge-opened">已开封</span>` : ''}${batchBadge}</strong>
                               <small>${subText}</small>
                             </div>
                           </div>
                         </td>
                         <td>${renderQuantityStepperHtml(p, { compact: true })}</td>
-                        <td><time>${p.produceDate}</time></td>
-                        <td>${p.shelfLife} 天</td>
-                        <td><time>${p.isOpened ? `${p.openedDate} 开封` : (p.purchaseDate || '—')}</time></td>
-                        <td><time>${s.expireDateStr}</time></td>
+                        <td><time>${escapeHtml(p.produceDate)}</time></td>
+                        <td>${escapeHtml(p.shelfLife)} 天</td>
+                        <td><time>${escapeHtml(p.isOpened ? `${p.openedDate} 开封` : (p.purchaseDate || '—'))}</time></td>
+                        <td><time>${escapeHtml(s.expireDateStr)}</time></td>
                         <td><span class="status-badge ${s.badgeCls}">${s.text}</span></td>
                         <td>
                           <div class="row-actions">
-                            <button type="button" class="row-btn" onclick="editProduct('${p.id}')">编辑</button>
-                            <button type="button" class="row-btn finish" onclick="consumeProduct('${p.id}')">用完</button>
-                            <button type="button" class="row-btn discard" onclick="wasteProduct('${p.id}')">报废</button>
+                            <button type="button" class="row-btn" onclick="editProduct('${safeId}')">编辑</button>
+                            <button type="button" class="row-btn finish" onclick="consumeProduct('${safeId}')">用完</button>
+                            <button type="button" class="row-btn discard" onclick="wasteProduct('${safeId}')">报废</button>
                           </div>
                         </td>
                       </tr>
@@ -8285,19 +8529,20 @@
             const leftDesc = s.daysLeft < 0
               ? `已过期 ${Math.abs(s.daysLeft)} 天`
               : (s.daysLeft === 0 ? '今天到期' : `剩余 ${s.daysLeft} 天`);
+            const safeId = escapeAttr(p.id);
             return `
                   <li>
-                    <button type="button" class="attention-item" onclick="editProduct('${p.id}')">
+                    <button type="button" class="attention-item" onclick="editProduct('${safeId}')">
                       <span class="item-icon ${meta.tone}">${svgIcon(meta.icon)}</span>
                       <span class="attention-item-copy">
                         <strong>${escapeHtml(p.name)}<span class="badge-qty" data-qty-badge="${escapeHtml(p.id)}" ${qty > 1 ? '' : 'style="display:none;"'}>×${qty}</span></strong>
-                        <small>${leftDesc}${p.isOpened ? ` · 已开封限${p.openedShelfLife}天` : ''}</small>
+                        <small>${leftDesc}${p.isOpened ? ` · 已开封限${escapeHtml(p.openedShelfLife)}天` : ''}</small>
                       </span>
                       <span class="status-badge ${s.badgeCls}">${s.text}</span>
                     </button>
                     <div class="attention-actions">
-                      <button type="button" class="row-btn finish" onclick="consumeProduct('${p.id}')">用完</button>
-                      <button type="button" class="row-btn discard" onclick="wasteProduct('${p.id}')">报废</button>
+                      <button type="button" class="row-btn finish" onclick="consumeProduct('${safeId}')">用完</button>
+                      <button type="button" class="row-btn discard" onclick="wasteProduct('${safeId}')">报废</button>
                     </div>
                   </li>
                 `;
@@ -8383,7 +8628,12 @@
         if (sortType === 'expiry_asc') return new Date(a._stat.expireDateStr) - new Date(b._stat.expireDateStr);
         if (sortType === 'expiry_desc') return new Date(b._stat.expireDateStr) - new Date(a._stat.expireDateStr);
         if (sortType === 'produce_desc') return new Date(b.produceDate) - new Date(a.produceDate);
-        if (sortType === 'created_desc') return (b.id || '').localeCompare(a.id || '');
+        if (sortType === 'created_desc') {
+          const ta = Date.parse(a.createdAt || '') || 0;
+          const tb = Date.parse(b.createdAt || '') || 0;
+          if (ta !== tb) return tb - ta;
+          return (b.id || '').localeCompare(a.id || '');
+        }
         if (sortType === 'qty_desc') return normalizeQuantity(b.quantity, 1) - normalizeQuantity(a.quantity, 1);
         if (sortType === 'qty_asc') return normalizeQuantity(a.quantity, 1) - normalizeQuantity(b.quantity, 1);
         if (sortType === 'name_asc') return (a.name || '').localeCompare(b.name || '');
@@ -8434,18 +8684,23 @@
       if (locEl) locEl.value = '';
       document.querySelectorAll('.stat-card').forEach(c => c.classList.toggle('active', c.dataset.filterStatus === ''));
       document.querySelectorAll('#categoryChips .category-chip[data-cat]').forEach(btn => btn.classList.toggle('active', btn.dataset.cat === ''));
-      renderApp();
+      document.getElementById('chipOpenedOnly')?.classList.remove('active');
+      renderApp({ activePageOnly: true });
     }
 
     function renderProductCardHtml(p) {
       const s = p._stat;
       const meta = getCategoryMeta(p.type1);
+      const safeId = escapeAttr(p.id);
+      const batchBadge = p._batch
+        ? `${p._batch.isFifoFirst ? `<span class="badge-fifo">⚡ 优先消耗</span>` : ''}<span class="badge-batch">共${p._batch.totalBatches}批·${p._batch.totalQty}件</span>`
+        : '';
       const daysText = s.daysLeft >= 0
         ? `剩余 <strong>${s.daysLeft}</strong> 天`
         : `已超时 <strong>${Math.abs(s.daysLeft)}</strong> 天`;
 
       return `
-        <div class="product-card" data-id="${p.id}">
+        <div class="product-card" data-id="${escapeHtml(p.id)}">
           <div class="card-head">
             <div class="card-head-left">
               <span class="item-icon ${meta.tone}" style="width:36px; height:36px;">${svgIcon(meta.icon)}</span>
@@ -8453,6 +8708,7 @@
                 <div class="card-title" title="${escapeHtml(p.name)}">
                   ${escapeHtml(p.name)}
                   ${p.isOpened ? `<span class="badge-opened">已开封</span>` : ''}
+                  ${batchBadge}
                 </div>
                 <div class="card-code">
                   #${escapeHtml(p.code || 'Auto')} · ${escapeHtml(meta.label)}
@@ -8475,19 +8731,19 @@
           <div class="card-meta-list">
             <div class="meta-item">
               <span>生产日期</span>
-              <strong>${p.produceDate}</strong>
+              <strong>${escapeHtml(p.produceDate)}</strong>
             </div>
             <div class="meta-item">
               <span>原保质时长</span>
-              <strong>${p.shelfLife} 天</strong>
+              <strong>${escapeHtml(p.shelfLife)} 天</strong>
             </div>
             <div class="meta-item">
               <span>${p.isOpened ? '开封日期' : '购买日期'}</span>
-              <strong>${p.isOpened ? `${p.openedDate} (限${p.openedShelfLife}天)` : (p.purchaseDate || '—')}</strong>
+              <strong>${escapeHtml(p.isOpened ? `${p.openedDate} (限${p.openedShelfLife}天)` : (p.purchaseDate || '—'))}</strong>
             </div>
             <div class="meta-item">
               <span>${p.isOpened ? '开封后过期' : '过期时间'}</span>
-              <strong>${s.expireDateStr}</strong>
+              <strong>${escapeHtml(s.expireDateStr)}</strong>
             </div>
           </div>
 
@@ -8511,12 +8767,12 @@
               <span>${escapeHtml(p.recorder || '肉大王')}</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="row-btn open-seal" onclick="quickOpenProduct('${p.id}')" title="${p.isOpened ? `已开封（限${p.openedShelfLife}天），点击修改` : '今天拆开使用，开启开封保质期'}">
+              <button type="button" class="row-btn open-seal" onclick="quickOpenProduct('${safeId}')" title="${p.isOpened ? `已开封（限${escapeHtml(p.openedShelfLife)}天），点击修改` : '今天拆开使用，开启开封保质期'}">
                 ${p.isOpened ? '改开封' : '开封'}
               </button>
-              <button type="button" class="row-btn finish" onclick="consumeProduct('${p.id}')" title="标记已吃完/消耗完毕">吃完</button>
-              <button type="button" class="row-btn" onclick="editProduct('${p.id}')">编辑</button>
-              <button type="button" class="row-btn discard" onclick="deleteProduct('${p.id}')">删除</button>
+              <button type="button" class="row-btn finish" onclick="consumeProduct('${safeId}')" title="标记已吃完/消耗完毕">吃完</button>
+              <button type="button" class="row-btn" onclick="editProduct('${safeId}')">编辑</button>
+              <button type="button" class="row-btn discard" onclick="deleteProduct('${safeId}')">删除</button>
             </div>
           </div>
         </div>
@@ -8551,6 +8807,10 @@
               ${items.map(p => {
         const s = p._stat;
         const meta = getCategoryMeta(p.type1);
+        const safeId = escapeAttr(p.id);
+        const batchBadge = p._batch
+          ? `${p._batch.isFifoFirst ? `<span class="badge-fifo">⚡ 优先</span>` : ''}<span class="badge-batch">共${p._batch.totalBatches}批</span>`
+          : '';
         return `
                   <tr>
                     <td><span class="status-badge ${s.badgeCls}">${s.text}</span></td>
@@ -8558,26 +8818,26 @@
                       <div class="item-cell">
                         <span class="item-icon ${meta.tone}">${svgIcon(meta.icon)}</span>
                         <div>
-                          <strong>${escapeHtml(p.name)}${p.isOpened ? `<span class="badge-opened">开封·限${p.openedShelfLife}天</span>` : ''}</strong>
+                          <strong>${escapeHtml(p.name)}${p.isOpened ? `<span class="badge-opened">开封·限${escapeHtml(p.openedShelfLife)}天</span>` : ''}${batchBadge}</strong>
                           <small>#${escapeHtml(p.code || 'Auto')}</small>
                         </div>
                       </div>
                     </td>
                     <td>${renderQuantityStepperHtml(p, { compact: true })}</td>
                     <td>${escapeHtml(meta.label)}</td>
-                    <td><time>${p.produceDate}</time></td>
-                    <td>${p.shelfLife} 天</td>
-                    <td><time>${p.isOpened ? `${p.openedDate} (开封)` : (p.purchaseDate || '—')}</time></td>
-                    <td><time>${s.expireDateStr}</time></td>
+                    <td><time>${escapeHtml(p.produceDate)}</time></td>
+                    <td>${escapeHtml(p.shelfLife)} 天</td>
+                    <td><time>${escapeHtml(p.isOpened ? `${p.openedDate} (开封)` : (p.purchaseDate || '—'))}</time></td>
+                    <td><time>${escapeHtml(s.expireDateStr)}</time></td>
                     <td>${s.daysLeft >= 0 ? s.daysLeft + ' 天' : '已超 ' + Math.abs(s.daysLeft) + ' 天'}</td>
                     <td>${p.storageLocation ? escapeHtml(p.storageLocation) : `<span style="color:var(--muted);">${UNKNOWN_LOCATION_LABEL}</span>`}</td>
                     <td>${escapeHtml(p.recorder || '肉大王')}</td>
                     <td>
                       <div class="row-actions">
-                        <button type="button" class="row-btn open-seal" onclick="quickOpenProduct('${p.id}')">${p.isOpened ? '改开封' : '开封'}</button>
-                        <button type="button" class="row-btn finish" onclick="consumeProduct('${p.id}')">吃完</button>
-                        <button type="button" class="row-btn" onclick="editProduct('${p.id}')">修改</button>
-                        <button type="button" class="row-btn discard" onclick="deleteProduct('${p.id}')">删除</button>
+                        <button type="button" class="row-btn open-seal" onclick="quickOpenProduct('${safeId}')">${p.isOpened ? '改开封' : '开封'}</button>
+                        <button type="button" class="row-btn finish" onclick="consumeProduct('${safeId}')">吃完</button>
+                        <button type="button" class="row-btn" onclick="editProduct('${safeId}')">修改</button>
+                        <button type="button" class="row-btn discard" onclick="deleteProduct('${safeId}')">删除</button>
                       </div>
                     </td>
                   </tr>
@@ -8660,13 +8920,13 @@
       if (!state.collapsedSpaces) state.collapsedSpaces = new Set();
       if (state.collapsedSpaces.has(locationName)) state.collapsedSpaces.delete(locationName);
       else state.collapsedSpaces.add(locationName);
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function expandAllSpaces() {
       if (!state.collapsedSpaces) state.collapsedSpaces = new Set();
       state.collapsedSpaces.clear();
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function collapseAllSpaces() {
@@ -8675,7 +8935,7 @@
         const loc = (p.storageLocation || '').trim() || UNKNOWN_LOCATION_LABEL;
         state.collapsedSpaces.add(loc);
       });
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function closeInventoryMoreMenu() {
@@ -8718,6 +8978,18 @@
         }
         if (closeAllLocationCombos()) return;
         closeInventoryMoreMenu();
+        if (document.getElementById('entryModal')?.classList.contains('active')) {
+          closeEntryModal();
+          return;
+        }
+        if (document.getElementById('settingsModal')?.classList.contains('active')) {
+          closeSettingsModal();
+          return;
+        }
+        if (document.getElementById('chefBroadcastModal')?.classList.contains('active')) {
+          closeChefBroadcastModal();
+          return;
+        }
         closeTaxonomyModal();
       }
     });
@@ -8833,6 +9105,7 @@
     }
 
     let isSubmittingSingleProduct = false;
+    const inFlightEditProductIds = new Set();
 
     async function handleFormSubmit(e) {
       e.preventDefault();
@@ -8847,7 +9120,7 @@
       const produceDate = document.getElementById('form-produceDate').value;
       const shelfLife = parseInt(document.getElementById('form-shelfLife').value, 10);
       const purchaseDate = document.getElementById('form-purchaseDate').value.trim();
-      const expireDate = document.getElementById('form-expireDate').value;
+      let expireDate = document.getElementById('form-expireDate').value;
       const storageLocation = document.getElementById('form-storageLocation').value.trim();
       const code = document.getElementById('form-code').value.trim() || String(Math.floor(1000 + Math.random() * 9000));
       const note = document.getElementById('form-note').value.trim();
@@ -8858,8 +9131,13 @@
 
       if (!name) return notify('请输入物品名称');
       if (!quantity || quantity < 1) return notify('请输入大于 0 的整数商品数量');
-      if (!produceDate) return notify('请选择生产日期');
+      const pDateObj = parseLocalDate(produceDate);
+      if (!pDateObj) return notify('请选择有效的生产日期');
       if (isNaN(shelfLife) || shelfLife <= 0) return notify('请输入合法的保质期天数');
+      const eDateObj = parseLocalDate(expireDate);
+      if (!eDateObj || diffCalendarDays(pDateObj, eDateObj) <= 0) {
+        expireDate = formatLocalDate(addCalendarDays(pDateObj, shelfLife));
+      }
 
       const existingItem = !isNew ? state.products.find(p => p.id === id) : null;
       const recorder = isNew
@@ -8884,6 +9162,14 @@
         recorder
       };
 
+      const safeId = escapeAttr(itemData.id);
+      const existingBatchCount = isNew
+        ? state.products.filter(p => normalizeProductBatchKey(p.name) === normalizeProductBatchKey(name)).length
+        : 0;
+      if (!isNew && inFlightEditProductIds.has(id)) {
+        return notify('该商品正在同步上一次修改，请稍候...');
+      }
+
       const saveBtn = document.getElementById('saveProductBtn');
       const origBtnText = saveBtn ? saveBtn.textContent : '保存记录';
       const restoreSaveBtn = () => {
@@ -8894,6 +9180,7 @@
       };
 
       isSubmittingSingleProduct = true;
+      if (!isNew) inFlightEditProductIds.add(id);
       if (saveBtn) {
         saveBtn.disabled = true;
         saveBtn.textContent = '保存中...';
@@ -8909,8 +9196,13 @@
           }
         });
         if (!ok) return;
-        notify(isNew ? `「${name}」已成功同步至云端！` : `「${name}」修改已同步至云端！`);
+        if (isNew && existingBatchCount > 0) {
+          notify(`「${name}」已作为第 ${existingBatchCount + 1} 批入库，系统已自动标出优先消耗批次！`);
+        } else {
+          notify(isNew ? `「${name}」已成功同步至云端！` : `「${name}」修改已同步至云端！`);
+        }
       } finally {
+        if (!isNew) inFlightEditProductIds.delete(id);
         isSubmittingSingleProduct = false;
         restoreSaveBtn();
       }
@@ -8981,11 +9273,32 @@
       if (!(await ensureDatasetConnectedForWrite('同步开封状态到云端'))) return;
 
       const meta = getCategoryMeta(item.type1);
+      const qty = normalizeQuantity(item.quantity, 1);
+      let openMode = 'all';
+
+      if (qty > 1 && !item.isOpened) {
+        const pickedMode = await appChoiceDialog({
+          title: '选择开封方式',
+          highlightName: item.name,
+          badgeText: `${meta.label} · 当前库存 ${qty} 件`,
+          message: `当前共有 ${qty} 件未开封库存，请问是只拆开 1 件开启倒计时，还是全部一起开封？`,
+          icon: 'icon-seal-open',
+          cancelValue: 'cancel',
+          choices: [
+            { label: '取消', value: 'cancel', className: 'btn secondary' },
+            { label: `全部 ${qty} 件开封`, value: 'all', className: 'btn secondary' },
+            { label: '拆 1 件开封（推荐）', value: 'split', className: 'btn primary' }
+          ]
+        });
+        if (!pickedMode || pickedMode === 'cancel') return;
+        openMode = pickedMode;
+      }
+
       const defaultDays = item.openedShelfLife || (item.type1 === '饮料' ? 3 : (item.type1 === '食品' ? 7 : 30));
       const days = await appPromptNumber({
-        title: '标记物品已开封',
+        title: openMode === 'split' ? '拆 1 件标记开封' : '标记物品已开封',
         highlightName: item.name,
-        badgeText: meta.label,
+        badgeText: openMode === 'split' ? `${meta.label} · 拆出 1 / ${qty} 件` : meta.label,
         message: '将今天设为开封日期，请选择或输入开封后有效保质天数：',
         defaultValue: defaultDays,
         unit: '天内有效',
@@ -9001,6 +9314,29 @@
         ]
       });
       if (days === null || isNaN(days) || days <= 0) return;
+
+      if (openMode === 'split') {
+        cancelPendingQuantitySync(id);
+        const decOk = await persistProduct({ ...item, quantity: qty - 1 }, false);
+        if (!decOk) return;
+
+        const splitItem = {
+          ...item,
+          id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          quantity: 1,
+          isOpened: true,
+          openedDate: getTodayString(),
+          openedShelfLife: days,
+          createdAt: new Date().toISOString()
+        };
+        const addOk = await persistProduct(splitItem, true);
+        if (!addOk) {
+          await persistProduct({ ...item, quantity: qty }, false);
+          return;
+        }
+        notify(`已拆分 1 件「${item.name}」为今日开封（限 ${days} 天），其余 ${qty - 1} 件保持未开封！`);
+        return;
+      }
 
       const updated = {
         ...item,
@@ -9033,24 +9369,27 @@
     function calculateExpireDateFromShelfLife() {
       const pStr = document.getElementById('form-produceDate').value;
       const days = parseInt(document.getElementById('form-shelfLife').value, 10);
-      if (!pStr || isNaN(days)) return;
+      const pDate = parseLocalDate(pStr);
+      if (!pDate || isNaN(days) || days <= 0) return;
 
-      const pDate = new Date(pStr);
-      const eDate = new Date(pDate.getTime() + days * 86400000);
-      const pad = n => String(n).padStart(2, '0');
-      document.getElementById('form-expireDate').value =
-        `${eDate.getFullYear()}-${pad(eDate.getMonth() + 1)}-${pad(eDate.getDate())}`;
+      const eDate = addCalendarDays(pDate, days);
+      document.getElementById('form-expireDate').value = formatLocalDate(eDate);
     }
 
     function calculateShelfLifeFromExpireDate() {
       const pStr = document.getElementById('form-produceDate').value;
       const eStr = document.getElementById('form-expireDate').value;
-      if (!pStr || !eStr) return;
+      const pDate = parseLocalDate(pStr);
+      const eDate = parseLocalDate(eStr);
+      if (!pDate || !eDate) return;
 
-      const pDate = new Date(pStr);
-      const eDate = new Date(eStr);
-      const diffDays = Math.round((eDate.getTime() - pDate.getTime()) / 86400000);
-      if (diffDays > 0) document.getElementById('form-shelfLife').value = diffDays;
+      const diffDays = diffCalendarDays(pDate, eDate);
+      if (diffDays > 0) {
+        document.getElementById('form-shelfLife').value = diffDays;
+      } else {
+        notify('过期日期必须晚于生产日期');
+        calculateExpireDateFromShelfLife();
+      }
     }
 
     function setShelfLifePreset(days) {
@@ -9396,201 +9735,423 @@
       return 30;
     }
 
+    const PROTECTED_PRODUCT_BRANDS = [
+      '六个核桃', '三只松鼠', '十月稻田', '五芳斋', '百草味', '八宝粥', '四季宝',
+      '统一100', '999', '七喜', '九阳', '千禾', '一鸣', '三元', '四洲'
+    ];
+
+    function splitTopLevelClauses(rawText) {
+      const clauses = [];
+      let buf = '';
+      let parenDepth = 0;
+      const openParens = '（([【';
+      const closeParens = '）)]】';
+      const str = String(rawText || '');
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (openParens.includes(ch)) {
+          parenDepth++;
+          buf += ch;
+          continue;
+        }
+        if (closeParens.includes(ch)) {
+          if (parenDepth > 0) parenDepth--;
+          buf += ch;
+          continue;
+        }
+        if (parenDepth === 0) {
+          if ('，,、；;\n'.includes(ch)) {
+            if (buf.trim()) clauses.push(buf.trim());
+            buf = '';
+            continue;
+          }
+          if (str.startsWith('以及', i) || str.startsWith('还有', i)) {
+            if (buf.trim()) clauses.push(buf.trim());
+            buf = '';
+            i += 1;
+            continue;
+          }
+          if (ch === '和') {
+            const prevCh = i > 0 ? str[i - 1] : '';
+            const nextCh = i + 1 < str.length ? str[i + 1] : '';
+            const isCompoundWord = /[调温柔中祥太亲随合饱]/.test(prevCh) || /[油面味平谐气煦]/.test(nextCh);
+            if (!isCompoundWord && buf.trim()) {
+              clauses.push(buf.trim());
+              buf = '';
+              continue;
+            }
+          }
+        }
+        buf += ch;
+      }
+      if (buf.trim()) clauses.push(buf.trim());
+      return clauses;
+    }
+
     function localRuleExtract(text) {
       const today = new Date();
-      const todayStr = getTodayString();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = typeof getTodayString === 'function' ? getTodayString() : formatLocalDate(today);
       const pad = n => String(n).padStart(2, '0');
-      const formatYmd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      const diffDays = (fromStr, toStr) => Math.round((new Date(toStr + 'T00:00:00') - new Date(fromStr + 'T00:00:00')) / 86400000);
+      const formatRelDays = delta => formatLocalDate(addCalendarDays(today, delta));
+      const diffDays = (fromStr, toStr) => {
+        const a = parseLocalDate(fromStr);
+        const b = parseLocalDate(toStr);
+        if (!a || !b) return 0;
+        return diffCalendarDays(a, b);
+      };
       const normYear = y => {
         const num = parseInt(y, 10);
         return num < 100 ? String(2000 + num) : String(num);
       };
-
-      const fullDates = [];
-      const fullDateRegex = /(\d{2,4})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*[日号]?/g;
-      let dm;
-      while ((dm = fullDateRegex.exec(text)) !== null) {
-        fullDates.push(`${normYear(dm[1])}-${pad(dm[2])}-${pad(dm[3])}`);
-      }
-      const shortDateMatch = fullDates.length === 0 ? text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/) : null;
-
-      let baseDate = todayStr;
-      if (fullDates.length > 0) baseDate = fullDates[0];
-      else if (shortDateMatch) baseDate = `${today.getFullYear()}-${pad(shortDateMatch[1])}-${pad(shortDateMatch[2])}`;
-      else if (text.includes('前天')) {
-        baseDate = formatYmd(new Date(today.getTime() - 2 * 86400000));
-      } else if (text.includes('昨天')) {
-        baseDate = formatYmd(new Date(today.getTime() - 1 * 86400000));
-      }
-
-      const produceDate = baseDate;
-      const purchaseDate = baseDate;
-
-      let shelfLife = 0;
-      let hasExplicitShelfLife = false;
-      let noteText = '';
-      const rangeDaysMatch = text.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*[-~至到]\s*(\d+)\s*天/);
-      const daysMatch = text.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*天/);
-      const monthsMatch = text.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*个?月/);
-      const yearsMatch = text.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*年/);
-
-      if (rangeDaysMatch) {
-        shelfLife = parseInt(rangeDaysMatch[1], 10);
-        hasExplicitShelfLife = true;
-        noteText = `保质期 ${rangeDaysMatch[1]}-${rangeDaysMatch[2]} 天（按保守下限计算）`;
-      } else if (daysMatch) {
-        shelfLife = parseInt(daysMatch[1], 10);
-        hasExplicitShelfLife = true;
-      } else if (monthsMatch) {
-        shelfLife = parseInt(monthsMatch[1], 10) * 30;
-        hasExplicitShelfLife = true;
-      } else if (yearsMatch) {
-        shelfLife = parseInt(yearsMatch[1], 10) * 365;
-        hasExplicitShelfLife = true;
-      } else {
-        const withinDaysMatch = text.match(/(?:这|在)?\s*(\d+)\s*(?:天|日)\s*(?:内|以内)\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/);
-        const withinHoursMatch = text.match(/(?:在)?\s*(\d+)\s*(?:个)?小时\s*(?:内|以内)\s*(?:喝完|吃完|用完|饮用|食用)/);
-        const todayDeadline = /(?:今天|当天|今晚|今日|当日)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|处理完|解决完|到期|过期)/.test(text)
-          || /(?:要|得|必须|需要|尽快)\s*(?:今天|当天|今晚)\s*(?:喝完|吃完|用完)/.test(text);
-        const tomorrowDeadline = /(?:明天|明日)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/.test(text);
-        const dayAfterDeadline = /(?:后天)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/.test(text);
-
-        if (todayDeadline) {
-          shelfLife = 1;
-          hasExplicitShelfLife = true;
-          noteText = '需当天喝完/食用';
-        } else if (tomorrowDeadline) {
-          const tomorrowStr = formatYmd(new Date(today.getTime() + 86400000));
-          shelfLife = Math.max(1, diffDays(produceDate, tomorrowStr));
-          hasExplicitShelfLife = true;
-          noteText = '需明天前喝完/食用';
-        } else if (dayAfterDeadline) {
-          const dayAfterStr = formatYmd(new Date(today.getTime() + 2 * 86400000));
-          shelfLife = Math.max(1, diffDays(produceDate, dayAfterStr));
-          hasExplicitShelfLife = true;
-          noteText = '需后天前喝完/食用';
-        } else if (withinDaysMatch) {
-          shelfLife = Math.max(1, parseInt(withinDaysMatch[1], 10));
-          hasExplicitShelfLife = true;
-          noteText = `需 ${shelfLife} 天内喝完/食用`;
-        } else if (withinHoursMatch) {
-          const hrs = parseInt(withinHoursMatch[1], 10);
-          shelfLife = Math.max(1, Math.ceil(hrs / 24));
-          hasExplicitShelfLife = true;
-          noteText = `需 ${hrs} 小时内喝完/食用`;
+      const escapeRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const resolveDateToken = (token, contextDateStr = '') => {
+        if (!token) return '';
+        const t = token.trim();
+        if (t === '今天' || t === '今日') return todayStr;
+        if (t === '昨天') return formatRelDays(-1);
+        if (t === '前天') return formatRelDays(-2);
+        if (t === '当天' || t === '同天') return contextDateStr || todayStr;
+        const fm = t.match(/^(\d{2,4})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*[日号]?$/);
+        if (fm) {
+          const cand = `${normYear(fm[1])}-${pad(fm[2])}-${pad(fm[3])}`;
+          return parseLocalDate(cand) ? cand : '';
         }
-      }
+        const sm = t.match(/^(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?$/);
+        if (sm) {
+          const cand = `${today.getFullYear()}-${pad(sm[1])}-${pad(sm[2])}`;
+          return parseLocalDate(cand) ? cand : '';
+        }
+        return '';
+      };
 
-      let location = '';
       const activeLocsByLen = [...getActiveLocations()]
         .filter(l => l && l.length >= 1)
         .sort((a, b) => b.length - a.length);
-      const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const matchedExplicitLoc = activeLocsByLen.find(loc => {
-        const esc = escapeRe(loc);
-        return new RegExp(`(?:放[在到入]?|存[放于在]?|置于)\\s*(?:冰箱)?${esc}`).test(text)
-          || new RegExp(`(?:^|[，,、；;（）()\\s])${esc}(?=[，,、；;（）()\\s]|$)`).test(text);
-      });
 
-      if (matchedExplicitLoc) location = matchedExplicitLoc;
-      else if (text.includes('冷藏')) location = '冷藏室';
-      else if (text.includes('冷冻')) location = '冷冻室';
-      else if (text.includes('宠物区')) location = '宠物区';
-      else if (text.includes('厨房')) location = '厨房';
-      else if (text.includes('药箱')) location = '药箱';
-      else if (text.includes('零食柜')) location = '零食柜';
-      else if (text.includes('洗手台') || text.includes('卫生间')) location = '洗手台';
-      else if (text.includes('阴凉')) location = '阴凉干燥处';
-      else {
-        const matchedBareLoc = activeLocsByLen.find(loc => text.includes(loc));
-        if (matchedBareLoc) location = matchedBareLoc;
-      }
+      const parseSegmentDates = (segText, fallbackPurchase = '') => {
+        let purchaseDate = '';
+        let produceDate = '';
+        let expireDate = '';
 
-      let isOpened = false;
-      const openedDate = todayStr;
-      let openedShelfLife = 0;
-      if (text.includes('已开封') || text.includes('拆封') || text.includes('已开')) {
-        isOpened = true;
-        const openMatch = text.match(/开封后?[限有效期]*\s*(\d+)\s*天/);
-        if (openMatch) openedShelfLife = parseInt(openMatch[1], 10);
-      }
+        const dateTokenSrc = '(?:\\d{2,4}\\s*[年\\/.-]\\s*\\d{1,2}\\s*[月\\/.-]\\s*\\d{1,2}\\s*[日号]?|\\d{1,2}\\s*月\\s*\\d{1,2}\\s*[日号]?|前天|昨天|今天|今日|当天|同天)';
 
-      // 提取一个或多个商品名称（去除日期、保质期、期限要求、存放要求、数量/购买动作后按分隔符拆解）
-      let cleaned = text
-        .replace(/\d{2,4}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*[日号]?/g, ' ')
-        .replace(/\d{1,2}\s*月\s*(\d{1,2})\s*[日号]?/g, ' ')
-        .replace(/保质[期时长]*[约大概为：:]*\s*\d+(?:\s*[-~至到]\s*\d+)?\s*(天|个月|月|年)/g, ' ')
-        .replace(/(?:要|需要|必须|得|建议|记得|最好|应该)?\s*(?:在)?(?:今天|当天|今晚|今日|当日|明天|明日|后天|(?:这|在)?\s*\d+\s*(?:天|日|个?小时)\s*(?:内|以内)?)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|处理完|解决完|到期|过期)/g, ' ')
-        .replace(/(?:要|需要|必须|得|建议|记得|最好|应该)?\s*(?:尽快|抓紧|早点|马上|立刻|赶紧)\s*(?:喝完|吃完|用完|饮用|食用)/g, ' ');
+        const labeledPurchaseRe = new RegExp(`(?:购买日期|购入日期|购买于|购于)[：:\\s]*(${dateTokenSrc})`);
+        const beforeBuyRe = new RegExp(`(${dateTokenSrc})(?=\\s*(?:在)?(?:超市|网上|门店|商店|市场|京东|淘宝|拼多多|美团)?\\s*(?:购买|买了|买|购入|下单|收货|到货|采购))`);
+        const pMatch1 = segText.match(labeledPurchaseRe) || segText.match(beforeBuyRe);
+        if (pMatch1) purchaseDate = resolveDateToken(pMatch1[1], fallbackPurchase || todayStr);
 
-      activeLocsByLen.forEach(loc => {
-        const esc = escapeRe(loc);
-        cleaned = cleaned
-          .replace(new RegExp(`(?:需要|需|要|应该|建议)?\\s*(?:放[在到入]?|存[放于在]?|置于)\\s*(?:冰箱)?${esc}(?:保存|存放|放置)?`, 'g'), ' ')
-          .replace(new RegExp(`(^|[，,、；;（）()\\s])${esc}(?=[，,、；;（）()\\s]|$)`, 'g'), '$1 ');
-      });
+        const labeledProduceRe = new RegExp(`(?:生产日期|出厂日期)[：:\\s]*(${dateTokenSrc})`);
+        const beforeProdRe = new RegExp(`(${dateTokenSrc})\\s*(?:生产的?|出厂的?)`);
+        const mProd1 = segText.match(labeledProduceRe) || segText.match(beforeProdRe);
+        if (mProd1) produceDate = resolveDateToken(mProd1[1], purchaseDate || fallbackPurchase || todayStr);
 
-      cleaned = cleaned
-        .replace(/(?:需要|需|要|应该|建议)?\s*(?:放[在到入]?|存[放于在]?|置于)\s*(?:冰箱)?(?:冷藏室?|冷冻室?|药箱|零食柜|洗手台|卫生间|厨房|宠物区|阴凉干燥处|常温)(?:保存|存放|放置)?/g, ' ')
-        .replace(/(?:需要|需|应该|建议)\s*(?:冰箱)?(?:冷藏|冷冻|常温)(?:保存|存放|放置)?/g, ' ')
-        .replace(/(已开封|拆封|已开)(后[限有效期]*\s*\d+\s*天)?/g, ' ')
-        .replace(/(?:今天|昨天|前天|超市|网上|购买|买了|买|购入|下单|点了|点|当天|同天|现做|生产的|生产日期|生产|出厂的|出厂)/g, ' ')
-        .replace(/[（）()【】\[\]]/g, ' ')
-        .replace(/[，,、；;\n]+/g, '|')
-        .replace(/\s*(?:和|以及|还有)\s*/g, '|');
+        const labeledExpireRe = new RegExp(`(?:有效期至|保质期至|到期日|过期日)[：:\\s]*(${dateTokenSrc})`);
+        const beforeExpRe = new RegExp(`(${dateTokenSrc})\\s*(?:到期|过期)`);
+        const mExp = segText.match(labeledExpireRe) || segText.match(beforeExpRe);
+        if (mExp) expireDate = resolveDateToken(mExp[1], purchaseDate || fallbackPurchase || todayStr);
 
-      const qtyUnitRe = /(\d+|[一两二三四五六七八九十]+)\s*(?:杯|瓶|盒|袋|箱|包|罐|桶|份|个|支|条|块|听)/g;
-      const mulSuffixRe = /[×*]\s*(\d+)\s*$/;
-      const parsedEntries = [];
-      cleaned.split('|').forEach(seg => {
-        let s = seg.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').trim();
-        if (!s) return;
-        let qty = 1;
-        const unitMatches = [...s.matchAll(qtyUnitRe)];
-        if (unitMatches.length > 0) {
-          const parsed = parseChineseCount(unitMatches[unitMatches.length - 1][1]);
-          if (parsed >= 1) qty = parsed;
-          s = s.replace(qtyUnitRe, ' ');
-        } else {
-          const mulMatch = s.match(mulSuffixRe);
-          if (mulMatch) {
-            const parsed = parseInt(mulMatch[1], 10);
-            if (parsed >= 1) qty = parsed;
-            s = s.replace(mulSuffixRe, ' ');
+        const allDates = [];
+        const fullDateRe = /(\d{2,4})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*[日号]?/g;
+        let dm;
+        while ((dm = fullDateRe.exec(segText)) !== null) {
+          const cand = `${normYear(dm[1])}-${pad(dm[2])}-${pad(dm[3])}`;
+          if (parseLocalDate(cand)) allDates.push(cand);
+        }
+        if (allDates.length === 0) {
+          const shortMatch = segText.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
+          if (shortMatch) {
+            const cand = `${today.getFullYear()}-${pad(shortMatch[1])}-${pad(shortMatch[2])}`;
+            if (parseLocalDate(cand)) allDates.push(cand);
           }
         }
-        const cleanName = s.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').replace(/\s{2,}/g, ' ').trim();
-        if (
-          cleanName.length >= 1 &&
-          !/^(?:要|需要|必须|得|保存|放|存|喝完|吃完|用完|记得|注意|尽快|尽量|常温|冷藏|冷冻|了|的|吧|啊|呢|哦)+$/.test(cleanName) &&
-          !/^(?:要|需要|必须|得|记得|尽快)\s*(?:喝|吃|用|放|存|保)/.test(cleanName)
-        ) {
-          parsedEntries.push({ name: cleanName, quantity: qty });
+        let relDate = '';
+        if (segText.includes('前天')) relDate = formatRelDays(-2);
+        else if (segText.includes('昨天')) relDate = formatRelDays(-1);
+        else if (segText.includes('今天') || segText.includes('今日')) relDate = todayStr;
+
+        const unlabeledDate = allDates[0] || relDate;
+        if (!purchaseDate && !produceDate && unlabeledDate) {
+          produceDate = unlabeledDate;
+          purchaseDate = unlabeledDate;
+        }
+        return { purchaseDate, produceDate, expireDate };
+      };
+
+      const parseSegmentShelfLife = (segText, effectiveProduceDate, effectiveExpireDate) => {
+        let shelfLife = 0;
+        let hasExplicitShelfLife = false;
+        let noteText = '';
+        const rangeDaysMatch = segText.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*[-~至到]\s*(\d+)\s*天/);
+        const daysMatch = segText.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*天/);
+        const monthsMatch = segText.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*个?月/);
+        const yearsMatch = segText.match(/保质[期时长]*[约大概为：:]*\s*(\d+)\s*年/);
+
+        if (rangeDaysMatch) {
+          shelfLife = parseInt(rangeDaysMatch[1], 10);
+          hasExplicitShelfLife = true;
+          noteText = `保质期 ${rangeDaysMatch[1]}-${rangeDaysMatch[2]} 天（按保守下限计算）`;
+        } else if (daysMatch) {
+          shelfLife = parseInt(daysMatch[1], 10);
+          hasExplicitShelfLife = true;
+        } else if (monthsMatch) {
+          shelfLife = parseInt(monthsMatch[1], 10) * 30;
+          hasExplicitShelfLife = true;
+        } else if (yearsMatch) {
+          shelfLife = parseInt(yearsMatch[1], 10) * 365;
+          hasExplicitShelfLife = true;
+        } else {
+          const withinDaysMatch = segText.match(/(?:这|在)?\s*(\d+)\s*(?:天|日)\s*(?:内|以内)\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/);
+          const withinHoursMatch = segText.match(/(?:在)?\s*(\d+)\s*(?:个)?小时\s*(?:内|以内)\s*(?:喝完|吃完|用完|饮用|食用)/);
+          const todayDeadline = /(?:今天|当天|今晚|今日|当日)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|处理完|解决完|到期|过期)/.test(segText)
+            || /(?:要|得|必须|需要|尽快)\s*(?:今天|当天|今晚)\s*(?:喝完|吃完|用完)/.test(segText);
+          const tomorrowDeadline = /(?:明天|明日)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/.test(segText);
+          const dayAfterDeadline = /(?:后天)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|到期|过期)/.test(segText);
+
+          if (todayDeadline) {
+            shelfLife = 1;
+            hasExplicitShelfLife = true;
+            noteText = '需当天喝完/食用';
+          } else if (tomorrowDeadline) {
+            const tomorrowStr = formatRelDays(1);
+            shelfLife = Math.max(1, diffDays(effectiveProduceDate, tomorrowStr));
+            hasExplicitShelfLife = true;
+            noteText = '需明天前喝完/食用';
+          } else if (dayAfterDeadline) {
+            const dayAfterStr = formatRelDays(2);
+            shelfLife = Math.max(1, diffDays(effectiveProduceDate, dayAfterStr));
+            hasExplicitShelfLife = true;
+            noteText = '需后天前喝完/食用';
+          } else if (withinDaysMatch) {
+            shelfLife = Math.max(1, parseInt(withinDaysMatch[1], 10));
+            hasExplicitShelfLife = true;
+            noteText = `需 ${shelfLife} 天内喝完/食用`;
+          } else if (withinHoursMatch) {
+            const hrs = parseInt(withinHoursMatch[1], 10);
+            shelfLife = Math.max(1, Math.ceil(hrs / 24));
+            hasExplicitShelfLife = true;
+            noteText = `需 ${hrs} 小时内喝完/食用`;
+          } else if (effectiveExpireDate && effectiveProduceDate) {
+            const span = diffDays(effectiveProduceDate, effectiveExpireDate);
+            if (span >= 1) {
+              shelfLife = span;
+              hasExplicitShelfLife = true;
+            }
+          }
+        }
+        return { shelfLife, hasExplicitShelfLife, noteText };
+      };
+
+      const parseSegmentLocation = (segText) => {
+        const matchedExplicitLoc = activeLocsByLen.find(loc => {
+          const esc = escapeRe(loc);
+          return new RegExp(`(?:放[在到入]?|存[放于在]?|置于)\\s*(?:冰箱)?${esc}`).test(segText)
+            || new RegExp(`(?:^|[，,、；;（）()\\s])${esc}(?=[，,、；;（）()\\s]|$)`).test(segText);
+        });
+        if (matchedExplicitLoc) return matchedExplicitLoc;
+        if (segText.includes('冷藏')) return '冷藏室';
+        if (segText.includes('冷冻')) return '冷冻室';
+        if (segText.includes('宠物区')) return '宠物区';
+        if (segText.includes('厨房')) return '厨房';
+        if (segText.includes('药箱')) return '药箱';
+        if (segText.includes('零食柜')) return '零食柜';
+        if (segText.includes('洗手台') || segText.includes('卫生间')) return '洗手台';
+        if (segText.includes('阴凉')) return '阴凉干燥处';
+        return activeLocsByLen.find(loc => segText.includes(loc)) || '';
+      };
+
+      const parseSegmentOpened = (segText) => {
+        const cleanedNeg = segText.replace(/(?:未|没|没有|不要|无需|暂未)\s*(?:已?开封|拆封|已开)/g, ' ');
+        if (/(?:已开封|拆封|已开)/.test(cleanedNeg)) {
+          const openMatch = cleanedNeg.match(/开封后?[限有效期]*\s*(\d+)\s*天/);
+          return {
+            isOpened: true,
+            openedShelfLife: openMatch ? parseInt(openMatch[1], 10) : 0
+          };
+        }
+        return { isOpened: false, openedShelfLife: 0 };
+      };
+
+      const parseSegmentNames = (segText) => {
+        let cleaned = segText
+          .replace(/(?:购买日期|购入日期|生产日期|出厂日期|有效期至|保质期至|到期日|过期日)[：:\s]*/g, ' ')
+          .replace(/\d{2,4}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*[日号]?(?:\s*(?:到期|过期|生产的?|出厂的?))?/g, ' ')
+          .replace(/\d{1,2}\s*月\s*\d{1,2}\s*[日号]?(?:\s*(?:到期|过期|生产的?|出厂的?))?/g, ' ')
+          .replace(/保质[期时长]*[约大概为：:]*\s*\d+(?:\s*[-~至到]\s*\d+)?\s*(?:天|个月|月|年)/g, ' ')
+          .replace(/(?:要|需要|必须|得|建议|记得|最好|应该)?\s*(?:在)?(?:今天|当天|今晚|今日|当日|明天|明日|后天|(?:这|在)?\s*\d+\s*(?:天|日|个?小时)\s*(?:内|以内)?)\s*(?:前|之前|以内|内)?\s*(?:喝完|吃完|用完|饮完|饮用|食用|处理完|解决完|到期|过期)/g, ' ')
+          .replace(/(?:要|需要|必须|得|建议|记得|最好|应该)?\s*(?:尽快|抓紧|早点|马上|立刻|赶紧)\s*(?:喝完|吃完|用完|饮用|食用)/g, ' ');
+
+        activeLocsByLen.forEach(loc => {
+          const esc = escapeRe(loc);
+          cleaned = cleaned
+            .replace(new RegExp(`(?:需要|需|要|应该|建议)?\\s*(?:放[在到入]?|存[放于在]?|置于)\\s*(?:冰箱)?${esc}(?:保存|存放|放置)?`, 'g'), ' ')
+            .replace(new RegExp(`(^|[，,、；;（）()\\s])${esc}(?=[，,、；;（）()\\s]|$)`, 'g'), '$1 ');
+        });
+
+        cleaned = cleaned
+          .replace(/(?:需要|需|要|应该|建议)?\s*(?:放[在到入]?|存[放于在]?|置于)\s*(?:冰箱)?(?:冷藏室?|冷冻室?|药箱|零食柜|洗手台|卫生间|厨房|宠物区|阴凉干燥处|常温)(?:保存|存放|放置)?/g, ' ')
+          .replace(/(?:需要|需|应该|建议)?\s*(?:冰箱)?(?:冷藏|冷冻|常温阴凉处|阴凉干燥处|阴凉处|常温)(?:保存|存放|放置)?/g, ' ')
+          .replace(/(?:未|没|没有|暂未)?(?:已开封|未开封|拆封|已开)(?:后[限有效期]*\s*\d+\s*天)?/g, ' ')
+          .replace(/(?:今天|昨天|前天|在?超市|网上|购买|买了|买|购入|下单|点了|点|当天|同天|现做|生产的|生产日期|生产|出厂的|出厂|日期)/g, ' ')
+          .replace(/[（(][^（）()]*[)）]/g, ' ')
+          .replace(/[【\[][^【\]]*[】\]]/g, ' ')
+          .replace(/[：:]+/g, ' ');
+
+        const subParts = splitTopLevelClauses(cleaned);
+        const qtyUnitRe = /(\d+|[一两二三四五六七八九十]+)\s*(?:杯|瓶|盒|袋|箱|包|罐|桶|份|个|支|条|块|听)/g;
+        const mulSuffixRe = /[×*]\s*(\d+)\s*$/;
+        const results = [];
+
+        subParts.forEach(rawSub => {
+          let s = rawSub.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').trim();
+          if (!s) return;
+
+          const maskedTokens = [];
+          PROTECTED_PRODUCT_BRANDS.forEach(brand => {
+            if (s.includes(brand)) {
+              const token = `__BRAND_${maskedTokens.length}__`;
+              maskedTokens.push({ token, brand });
+              s = s.split(brand).join(token);
+            }
+          });
+
+          let qty = 1;
+          const unitMatches = [...s.matchAll(qtyUnitRe)];
+          if (unitMatches.length > 0) {
+            const parsed = parseChineseCount(unitMatches[unitMatches.length - 1][1]);
+            if (parsed >= 1) qty = parsed;
+            s = s.replace(qtyUnitRe, ' ');
+          } else {
+            const mulMatch = s.match(mulSuffixRe);
+            if (mulMatch) {
+              const parsed = parseInt(mulMatch[1], 10);
+              if (parsed >= 1) qty = parsed;
+              s = s.replace(mulSuffixRe, ' ');
+            }
+          }
+
+          maskedTokens.forEach(({ token, brand }) => {
+            s = s.split(token).join(brand);
+          });
+
+          const cleanName = s.replace(/^[的之了啊呢吧\s]+|[的之了啊呢吧\s]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+          if (
+            cleanName.length >= 1 &&
+            !/^\d+(?:[-~至到]\d+)?(?:天|日|个月|月|年)?$/.test(cleanName) &&
+            !/^(?:要|需要|必须|得|保存|放|存|喝完|吃完|用完|记得|注意|尽快|尽量|常温|冷藏|冷冻|了|的|吧|啊|呢|哦)+$/.test(cleanName) &&
+            !/^(?:要|需要|必须|得|记得|尽快)\s*(?:喝|吃|用|放|存|保)/.test(cleanName)
+          ) {
+            results.push({ name: cleanName, quantity: qty });
+          }
+        });
+        return results;
+      };
+
+      const clauses = splitTopLevelClauses(text);
+      const clauseRecords = [];
+      let sharedPurchaseDate = '';
+      let sharedProduceDate = '';
+      let sharedExpireDate = '';
+      let sharedShelfLife = 0;
+      let sharedHasExplicitShelfLife = false;
+      let sharedNoteText = '';
+      let sharedLocation = '';
+      let sharedOpened = { isOpened: false, openedShelfLife: 0 };
+
+      clauses.forEach(clause => {
+        const dates = parseSegmentDates(clause, sharedPurchaseDate);
+        const effProdForClause = dates.produceDate || sharedProduceDate || dates.purchaseDate || sharedPurchaseDate || todayStr;
+        const life = parseSegmentShelfLife(clause, effProdForClause, dates.expireDate);
+        const loc = parseSegmentLocation(clause);
+        const opened = parseSegmentOpened(clause);
+        const items = parseSegmentNames(clause);
+
+        if (items.length === 0) {
+          if (dates.purchaseDate && !sharedPurchaseDate) sharedPurchaseDate = dates.purchaseDate;
+          if (dates.produceDate && !sharedProduceDate) sharedProduceDate = dates.produceDate;
+          if (dates.expireDate && !sharedExpireDate) sharedExpireDate = dates.expireDate;
+          if (life.hasExplicitShelfLife && !sharedHasExplicitShelfLife) {
+            sharedShelfLife = life.shelfLife;
+            sharedHasExplicitShelfLife = true;
+            if (life.noteText && !sharedNoteText) sharedNoteText = life.noteText;
+          }
+          if (loc && !sharedLocation) sharedLocation = loc;
+          if (opened.isOpened && !sharedOpened.isOpened) sharedOpened = opened;
+        } else {
+          if (dates.purchaseDate && !sharedPurchaseDate) sharedPurchaseDate = dates.purchaseDate;
+          if (dates.produceDate && !sharedProduceDate) sharedProduceDate = dates.produceDate;
+          clauseRecords.push({ items, dates, life, loc, opened });
         }
       });
 
-      const entries = parsedEntries.length > 0 ? parsedEntries : [{ name: '录入商品', quantity: 1 }];
-      return entries.map(({ name, quantity }) => {
-        const type1 = inferCategoryFromName(name);
-        const effShelfLife = hasExplicitShelfLife ? shelfLife : inferDefaultShelfLife(name, type1);
-        const effOpenedLife = isOpened
-          ? (openedShelfLife > 0 ? openedShelfLife : (type1 === '饮料' ? 3 : (type1 === '食品' ? 7 : 30)))
-          : 0;
-        return normalizeRecognizedItem({
-          name,
-          type1,
-          quantity,
-          produceDate,
-          shelfLife: effShelfLife,
-          purchaseDate,
-          storageLocation: location,
-          isOpened,
-          openedDate: isOpened ? openedDate : '',
-          openedShelfLife: effOpenedLife,
-          note: noteText || '来自文本智能分析'
-        }, todayStr);
-      }).filter(Boolean);
+      if (sharedHasExplicitShelfLife === false && sharedExpireDate && (sharedProduceDate || todayStr)) {
+        const span = diffDays(sharedProduceDate || todayStr, sharedExpireDate);
+        if (span >= 1) {
+          sharedShelfLife = span;
+          sharedHasExplicitShelfLife = true;
+        }
+      }
+
+      const finalItems = [];
+      clauseRecords.forEach(rec => {
+        const effPurchaseDate = rec.dates.purchaseDate || sharedPurchaseDate || todayStr;
+        const effProduceDate = rec.dates.produceDate || sharedProduceDate || effPurchaseDate || todayStr;
+        const life = rec.life.hasExplicitShelfLife
+          ? rec.life
+          : (rec.dates.expireDate ? parseSegmentShelfLife('', effProduceDate, rec.dates.expireDate) : {
+              shelfLife: sharedShelfLife,
+              hasExplicitShelfLife: sharedHasExplicitShelfLife,
+              noteText: sharedNoteText
+            });
+        const effLocation = rec.loc || sharedLocation || '';
+        const effOpened = rec.opened.isOpened ? rec.opened : sharedOpened;
+
+        rec.items.forEach(({ name, quantity }) => {
+          const type1 = inferCategoryFromName(name);
+          const effShelfLife = life.hasExplicitShelfLife ? life.shelfLife : inferDefaultShelfLife(name, type1);
+          const effOpenedLife = effOpened.isOpened
+            ? (effOpened.openedShelfLife > 0 ? effOpened.openedShelfLife : (type1 === '饮料' ? 3 : (type1 === '食品' ? 7 : 30)))
+            : 0;
+          const normalized = normalizeRecognizedItem({
+            name,
+            type1,
+            quantity,
+            produceDate: effProduceDate,
+            shelfLife: effShelfLife,
+            purchaseDate: effPurchaseDate,
+            storageLocation: effLocation,
+            isOpened: effOpened.isOpened,
+            openedDate: effOpened.isOpened ? todayStr : '',
+            openedShelfLife: effOpenedLife,
+            note: life.noteText || '来自文本智能分析'
+          }, todayStr);
+          if (normalized) finalItems.push(normalized);
+        });
+      });
+
+      if (finalItems.length > 0) return finalItems;
+
+      const fallbackDates = parseSegmentDates(text, todayStr);
+      const fallbackProd = fallbackDates.produceDate || fallbackDates.purchaseDate || todayStr;
+      const fallbackLife = parseSegmentShelfLife(text, fallbackProd, fallbackDates.expireDate);
+      const fallbackLoc = parseSegmentLocation(text);
+      const fallbackOpened = parseSegmentOpened(text);
+      const fallbackType = inferCategoryFromName('录入商品');
+      const effShelf = fallbackLife.hasExplicitShelfLife ? fallbackLife.shelfLife : inferDefaultShelfLife('录入商品', fallbackType);
+      const single = normalizeRecognizedItem({
+        name: '录入商品',
+        type1: fallbackType,
+        quantity: 1,
+        produceDate: fallbackProd,
+        shelfLife: effShelf,
+        purchaseDate: fallbackDates.purchaseDate || fallbackProd,
+        storageLocation: fallbackLoc,
+        isOpened: fallbackOpened.isOpened,
+        openedDate: fallbackOpened.isOpened ? todayStr : '',
+        openedShelfLife: fallbackOpened.isOpened ? (fallbackOpened.openedShelfLife || 7) : 0,
+        note: fallbackLife.noteText || '来自文本智能分析'
+      }, todayStr);
+      return single ? [single] : [];
     }
 
     function handleRecognizedItems(validItems, sourceLabel, statusTipEl, warningNotice = '') {
@@ -10115,9 +10676,13 @@ ${JSON.stringify(currentListForAi)}
           if (res.error) {
             const reason = formatSupabaseErrorReason(res.error, tableName);
             rollbackBatch();
-            state.isSupabaseConnected = false;
-            state.supabaseStatusReason = reason;
-            updateHeaderSyncStatus('error', reason);
+            if (isFatalSupabaseConfigError(res.error)) {
+              state.isSupabaseConnected = false;
+              state.supabaseStatusReason = reason;
+              updateHeaderSyncStatus('error', reason);
+            } else {
+              updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+            }
             await appAlert({
               title: '批量写入云端数据集失败',
               message: `${reason}\n\n为确保云端与本地一致，已撤回本次未上云的批量添加。`,
@@ -10126,13 +10691,18 @@ ${JSON.stringify(currentListForAi)}
             });
             return;
           }
+          localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1');
         } catch (e) {
           console.warn('Supabase 批量同步失败:', e);
           const reason = formatSupabaseErrorReason(e, tableName);
           rollbackBatch();
-          state.isSupabaseConnected = false;
-          state.supabaseStatusReason = reason;
-          updateHeaderSyncStatus('error', reason);
+          if (isFatalSupabaseConfigError(e)) {
+            state.isSupabaseConnected = false;
+            state.supabaseStatusReason = reason;
+            updateHeaderSyncStatus('error', reason);
+          } else {
+            updateHeaderSyncStatus('connected', `已连接数据表【${tableName}】`);
+          }
           await appAlert({
             title: '批量写入云端数据集失败',
             message: `${reason}\n\n为确保云端与本地一致，已撤回本次未上云的批量添加。`,
@@ -10188,11 +10758,59 @@ ${JSON.stringify(currentListForAi)}
     function readImageFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = evt => resolve({
-          id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          dataUrl: evt.target.result,
-          fileName: file.name || '粘贴截图.png'
-        });
+        reader.onload = evt => {
+          const rawDataUrl = evt.target.result;
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 1280;
+              let w = img.naturalWidth || img.width || 0;
+              let h = img.naturalHeight || img.height || 0;
+              if (w <= 0 || h <= 0) {
+                return resolve({
+                  id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  dataUrl: rawDataUrl,
+                  fileName: file.name || '粘贴截图.png'
+                });
+              }
+              if (Math.max(w, h) > maxSide) {
+                if (w >= h) {
+                  h = Math.max(1, Math.round(h * (maxSide / w)));
+                  w = maxSide;
+                } else {
+                  w = Math.max(1, Math.round(w * (maxSide / h)));
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('no 2d context');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL('image/jpeg', 0.8);
+              resolve({
+                id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                dataUrl: compressed || rawDataUrl,
+                fileName: file.name || '粘贴截图.jpg'
+              });
+            } catch (_) {
+              resolve({
+                id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                dataUrl: rawDataUrl,
+                fileName: file.name || '粘贴截图.png'
+              });
+            }
+          };
+          img.onerror = () => resolve({
+            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            dataUrl: rawDataUrl,
+            fileName: file.name || '粘贴截图.png'
+          });
+          img.src = rawDataUrl;
+        };
         reader.onerror = () => reject(new Error(`读取图片 ${file.name || ''} 失败`));
         reader.readAsDataURL(file);
       });
@@ -10527,12 +11145,30 @@ ${JSON.stringify(currentListForAi)}
       const host = getAiEndpointHost(apiEndpoint);
       const keyHint = maskApiKeyHint(cleanKey);
 
+      const timeoutMs = contentParts ? 45000 : 30000;
       const postOnce = async (messages) => {
-        const resp = await fetch(apiEndpoint, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ model: apiModel, messages })
-        });
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutTimer = controller
+          ? setTimeout(() => {
+              try { controller.abort(); } catch (_) {}
+            }, timeoutMs)
+          : null;
+        let resp;
+        try {
+          resp = await fetch(apiEndpoint, {
+            method: 'POST',
+            headers,
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({ model: apiModel, messages })
+          });
+        } catch (fetchErr) {
+          if (fetchErr && fetchErr.name === 'AbortError') {
+            throw new Error(`AI 请求超时（>${Math.round(timeoutMs / 1000)}秒），请检查网络或减少图片数量后重试`);
+          }
+          throw fetchErr;
+        } finally {
+          if (timeoutTimer) clearTimeout(timeoutTimer);
+        }
         if (typeof shouldAbort === 'function' && shouldAbort()) {
           const abortErr = new Error('REQUEST_SUPERSEDED');
           abortErr.isSuperseded = true;
@@ -10557,7 +11193,7 @@ ${JSON.stringify(currentListForAi)}
         return await postOnce(firstMessages);
       } catch (firstErr) {
         if (firstErr && firstErr.isSuperseded) throw firstErr;
-        const retryableStatus = firstErr && (firstErr.httpStatus === 400 || firstErr.httpStatus === 401 || firstErr.httpStatus === 422);
+        const retryableStatus = firstErr && (firstErr.httpStatus === 400 || firstErr.httpStatus === 422);
         if (!contentParts && retryWithContentArray && retryableStatus) {
           return await postOnce([{ role: 'user', content: [{ type: 'text', text: String(promptText || '') }] }]);
         }
@@ -10800,13 +11436,14 @@ create table if not exists ${tableName} (
   updated_at timestamptz default now()
 );
 
-alter table ${tableName} enable row level security;
-create policy "Enable all access for anon" on ${tableName} for all using (true) with check (true);
-
 alter table ${tableName} add column if not exists is_opened boolean default false;
 alter table ${tableName} add column if not exists opened_date text;
 alter table ${tableName} add column if not exists opened_shelf_life integer default 0;
 alter table ${tableName} add column if not exists quantity integer default 1;
+
+alter table ${tableName} enable row level security;
+drop policy if exists "Enable all access for anon" on ${tableName};
+create policy "Enable all access for anon" on ${tableName} for all using (true) with check (true);
 
 create table if not exists ${DEFAULT_SB_CONFIG_TABLE} (
   id text primary key,
@@ -10816,6 +11453,7 @@ create table if not exists ${DEFAULT_SB_CONFIG_TABLE} (
 );
 
 alter table ${DEFAULT_SB_CONFIG_TABLE} enable row level security;
+drop policy if exists "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE};
 create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all using (true) with check (true);
 `;
 
@@ -10846,12 +11484,27 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       }
     }
 
+    let inventorySearchDebounceTimer = null;
+
+    function handleInventorySearchInput() {
+      clearTimeout(inventorySearchDebounceTimer);
+      inventorySearchDebounceTimer = setTimeout(() => {
+        renderApp({ activePageOnly: true });
+      }, 180);
+    }
+
+    function toggleOpenedOnlyFilter() {
+      state.openedOnly = !state.openedOnly;
+      document.getElementById('chipOpenedOnly')?.classList.toggle('active', !!state.openedOnly);
+      renderApp({ activePageOnly: true });
+    }
+
     function setStatFilter(statusKey) {
       state.statusFilter = statusKey;
       document.querySelectorAll('.stat-card').forEach(c => {
         c.classList.toggle('active', c.dataset.filterStatus === statusKey);
       });
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function setCategoryFilter(catName) {
@@ -10859,7 +11512,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       document.querySelectorAll('#categoryChips .category-chip[data-cat]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.cat === catName);
       });
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function switchView(mode) {
@@ -10867,7 +11520,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       document.getElementById('viewGridBtn')?.classList.toggle('active', mode === 'grid');
       document.getElementById('viewTableBtn')?.classList.toggle('active', mode === 'table');
       document.getElementById('viewSpaceBtn')?.classList.toggle('active', mode === 'space');
-      renderApp();
+      renderApp({ activePageOnly: true });
     }
 
     function notify(msg) {
@@ -10889,6 +11542,18 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/'/g, "\\'")
+        .replace(/[\r\n]/g, ' ');
     }
 
     // ==========================================
@@ -11158,6 +11823,70 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
     // ==========================================
     // 11. 导入与导出 CSV
     // ==========================================
+    function sanitizeCsvCell(val) {
+      let s = String(val === undefined || val === null ? '' : val);
+      const trimmed = s.trim();
+      if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+        s = "'" + s;
+      }
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function parseCSVRows(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (clean[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field.trim());
+          field = '';
+        } else if (ch === '\r') {
+          if (clean[i + 1] === '\n') i++;
+          row.push(field.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          field = '';
+        } else if (ch === '\n') {
+          row.push(field.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+      row.push(field.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+      return rows;
+    }
+
+    function normalizeImportedDate(rawStr, fallbackStr = '') {
+      if (!rawStr) return fallbackStr;
+      const cleaned = String(rawStr).trim().replace(/^\'+/, '');
+      if (!cleaned) return fallbackStr;
+      const normalized = cleaned
+        .replace(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/, '$1-$2-$3')
+        .replace(/\//g, '-');
+      const dt = parseLocalDate(normalized);
+      return dt ? formatLocalDate(dt) : fallbackStr;
+    }
+
     function exportDataToCSV() {
       if (state.products.length === 0) return notify('暂无物品数据可导出');
       const headers = ['编号', '物品名称', '类型', '生产日期', '保质天数', '开封状态', '开封日期', '购买日期', '过期时间', '剩余天数', '状态', '存放位置', '记录人', '备注', '数量'];
@@ -11183,7 +11912,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
           p.recorder || '',
           p.note || '',
           normalizeQuantity(p.quantity, 1)
-        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+        ].map(sanitizeCsvCell).join(',');
       });
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
@@ -11208,93 +11937,135 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       const reader = new FileReader();
       reader.onload = async e => {
         try {
-          const text = e.target.result;
-          const lines = text.split(/\r?\n/).filter(Boolean);
-          if (lines.length <= 1) return notify('CSV 文件为空');
-
-          const parseCSVLine = line => {
-            const result = [];
-            let current = '';
-            let inQuotes = false;
-            for (let i = 0; i < line.length; i++) {
-              const char = line[i];
-              if (char === '"' && (i === 0 || line[i - 1] !== '\\')) {
-                inQuotes = !inQuotes;
-              } else if (char === ',' && !inQuotes) {
-                result.push(current.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
-                current = '';
-              } else {
-                current += char;
-              }
+          const buf = e.target.result;
+          let text = '';
+          try {
+            text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+          } catch (_) {
+            try {
+              text = new TextDecoder('gbk').decode(buf);
+            } catch (__) {
+              text = new TextDecoder('utf-8').decode(buf);
             }
-            result.push(current.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
-            return result;
-          };
+          }
 
-          const headerCols = parseCSVLine(lines[0]);
-          const findIdx = patterns => headerCols.findIndex(h => patterns.some(p => h.includes(p)));
+          const rows = parseCSVRows(text);
+          if (rows.length <= 1) return notify('CSV 文件为空');
+
+          const headerCols = rows[0];
+          const findIdx = (patterns, excludeIdx = -1) => headerCols.findIndex((h, idx) => idx !== excludeIdx && patterns.some(p => h.toLowerCase().includes(p.toLowerCase())));
 
           const idxCode = findIdx(['编号', '条码', 'code']);
           const idxName = findIdx(['物品名称', '商品名称', '名称', 'name']);
           const idxType = findIdx(['类型', '分类', 'type']);
           const idxProduce = findIdx(['生产日期', '生产', 'produce']);
           const idxLife = findIdx(['保质天数', '保质期', 'shelf']);
-          const idxOpened = findIdx(['开封状态', '是否开封', '开封']);
-          const idxOpenedDate = findIdx(['开封日期']);
-          const idxPurchase = findIdx(['购买日期', '购买']);
+          const idxOpenedDate = findIdx(['开封日期', 'opened_date', 'openeddate']);
+          const idxOpened = findIdx(['开封状态', '是否开封', '开封', 'is_opened', 'isopened'], idxOpenedDate);
+          const idxPurchase = findIdx(['购买日期', '购买', 'purchase']);
           const idxExpire = findIdx(['过期时间', '到期时间', 'expire']);
           const idxLoc = findIdx(['存放位置', '位置', '地点', 'location']);
           const idxRecorder = findIdx(['记录人', '录入人', 'user', 'recorder']);
           const idxNote = findIdx(['备注', '说明', 'note']);
           const idxQuantity = findIdx(['数量', '件数', 'qty', 'quantity']);
 
-          let count = 0;
-          for (let i = 1; i < lines.length; i++) {
-            const cols = parseCSVLine(lines[i]);
+          const todayStr = getTodayString();
+          const importedItems = [];
+          const baseStamp = Date.now();
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
             if (!cols || cols.length === 0) continue;
-            const name = (idxName !== -1 ? cols[idxName] : cols[1]) || '';
+            const name = ((idxName !== -1 ? cols[idxName] : cols[1]) || '').replace(/^\'+/, '').trim();
             if (!name) continue;
 
             const openedStr = idxOpened !== -1 ? cols[idxOpened] : (cols.length >= 14 ? cols[5] : '');
             let isOpened = false;
             let openedShelfLife = 0;
-            if (openedStr && openedStr.includes('已开封')) {
+            if (openedStr && (openedStr.includes('已开封') || openedStr === 'true' || openedStr === '1' || openedStr === '是')) {
               isOpened = true;
               const matchDays = openedStr.match(/(\d+)\s*天/);
               if (matchDays) openedShelfLife = parseInt(matchDays[1], 10);
             }
 
             const rawQty = idxQuantity !== -1 ? cols[idxQuantity] : (cols.length >= 15 ? cols[14] : 1);
+            const produceDate = normalizeImportedDate(idxProduce !== -1 ? cols[idxProduce] : cols[3], todayStr);
+            const purchaseDate = normalizeImportedDate(idxPurchase !== -1 ? cols[idxPurchase] : (cols.length >= 14 ? cols[7] : cols[5]), todayStr);
+            const openedDate = isOpened
+              ? normalizeImportedDate(idxOpenedDate !== -1 ? cols[idxOpenedDate] : (cols.length >= 14 ? cols[6] : ''), todayStr)
+              : '';
+            const expireDate = normalizeImportedDate(idxExpire !== -1 ? cols[idxExpire] : (cols.length >= 14 ? cols[8] : cols[6]), '');
 
-            const item = {
-              id: 'import-' + Date.now() + '-' + count,
-              code: (idxCode !== -1 ? cols[idxCode] : cols[0]) || String(1000 + count),
+            const cleanCell = v => String(v || '').replace(/^\'+/, '').trim();
+            importedItems.push({
+              id: `import-${baseStamp}-${importedItems.length}-${Math.random().toString(36).slice(2, 6)}`,
+              code: cleanCell(idxCode !== -1 ? cols[idxCode] : cols[0]) || String(1000 + importedItems.length),
               name,
-              type1: normalizeCategoryKey((idxType !== -1 ? cols[idxType] : cols[2]) || '食品'),
+              type1: normalizeCategoryKey(cleanCell(idxType !== -1 ? cols[idxType] : cols[2]) || '食品'),
               quantity: normalizeQuantity(rawQty, 1),
-              produceDate: (idxProduce !== -1 ? cols[idxProduce] : cols[3]) || getTodayString(),
-              shelfLife: parseInt((idxLife !== -1 ? cols[idxLife] : cols[4]), 10) || 30,
+              produceDate,
+              shelfLife: Math.max(1, parseInt((idxLife !== -1 ? cols[idxLife] : cols[4]), 10) || 30),
               isOpened,
-              openedDate: (idxOpenedDate !== -1 ? cols[idxOpenedDate] : (isOpened ? (cols[6] || getTodayString()) : '')) || '',
+              openedDate,
               openedShelfLife: openedShelfLife || (isOpened ? 3 : 0),
-              purchaseDate: idxPurchase !== -1 ? (cols[idxPurchase] || '') : ((cols.length >= 14 ? cols[7] : cols[5]) || getTodayString()),
-              expireDate: (idxExpire !== -1 ? cols[idxExpire] : (cols.length >= 14 ? cols[8] : cols[6])) || '',
-              storageLocation: (idxLoc !== -1 ? cols[idxLoc] : (cols.length >= 14 ? cols[11] : cols[9])) || '',
-              recorder: (idxRecorder !== -1 ? cols[idxRecorder] : (cols.length >= 14 ? cols[12] : cols[10])) || getCurrentAccountName(),
-              note: (idxNote !== -1 ? cols[idxNote] : (cols.length >= 14 ? cols[13] : cols[11])) || ''
-            };
-
-            const ok = await persistProduct(item, true);
-            if (!ok) break;
-            count++;
+              purchaseDate,
+              expireDate,
+              storageLocation: cleanCell(idxLoc !== -1 ? cols[idxLoc] : (cols.length >= 14 ? cols[11] : cols[9])),
+              recorder: cleanCell(idxRecorder !== -1 ? cols[idxRecorder] : (cols.length >= 14 ? cols[12] : cols[10])) || getCurrentAccountName(),
+              note: cleanCell(idxNote !== -1 ? cols[idxNote] : (cols.length >= 14 ? cols[13] : cols[11])),
+              createdAt: new Date().toISOString()
+            });
           }
-          if (count > 0) notify(`成功导入并同步了 ${count} 件商品！`);
+
+          if (importedItems.length === 0) return notify('未在 CSV 中解析到有效商品行');
+
+          const tableName = localStorage.getItem(SB_SHELF_TABLE_KEY) || DEFAULT_SB_TABLE;
+          const CHUNK_SIZE = 100;
+          const insertedItems = [];
+          for (let offset = 0; offset < importedItems.length; offset += CHUNK_SIZE) {
+            const chunk = importedItems.slice(offset, offset + CHUNK_SIZE);
+            let payloads = chunk.map(item => applyOptionalColumnsPolicy(buildSupabaseRowPayload(item), tableName));
+            let res = await sbClient.from(tableName).insert(payloads);
+            for (let attempt = 0; attempt < 2 && res.error && isMissingOptionalColumnError(res.error); attempt++) {
+              markMissingOptionalColumnsFromError(res.error, tableName);
+              payloads = chunk.map(item => applyOptionalColumnsPolicy(buildSupabaseRowPayload(item), tableName));
+              res = await sbClient.from(tableName).insert(payloads);
+            }
+            if (res.error) {
+              const reason = formatSupabaseErrorReason(res.error, tableName);
+              if (isFatalSupabaseConfigError(res.error)) {
+                state.isSupabaseConnected = false;
+                state.supabaseStatusReason = reason;
+                updateHeaderSyncStatus('error', reason);
+              }
+              if (insertedItems.length > 0) {
+                state.products = [...insertedItems, ...state.products];
+                saveProductsLocalCache();
+                renderApp();
+              }
+              await appAlert({
+                title: '导入部分或全部失败',
+                message: insertedItems.length > 0
+                  ? `已成功导入前 ${insertedItems.length} 件，后续批次失败：${reason}`
+                  : reason,
+                icon: 'icon-alert',
+                tone: 'danger'
+              });
+              return;
+            }
+            insertedItems.push(...chunk);
+          }
+
+          state.products = [...insertedItems, ...state.products];
+          try { localStorage.setItem(STORAGE_KEY_HAS_CLOUD_SYNCED, '1'); } catch (_) {}
+          saveProductsLocalCache();
+          renderApp();
+          notify(`成功批量导入并同步了 ${insertedItems.length} 件商品！`);
         } catch (err) {
           console.error(err);
           notify('导入解析失败: ' + err.message);
         }
       };
-      reader.readAsText(file);
+      reader.readAsArrayBuffer(file);
       input.value = '';
     }
 
@@ -11530,9 +12301,13 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         produceDate: item.produceDate,
         shelfLife: item.shelfLife,
         purchaseDate: item.purchaseDate || '',
+        expireDate: item.expireDate || '',
         storageLocation: item.storageLocation || '',
         code: item.code || '',
-        note: item.note || ''
+        note: item.note || '',
+        isOpened: !!item.isOpened,
+        openedDate: item.openedDate || '',
+        openedShelfLife: parseInt(item.openedShelfLife, 10) || 0
       });
       saveHistory(list.slice(0, MAX_HISTORY_RECORDS));
       if (sbClient) enqueueHistoryCloudSync({ forcePush: true });
@@ -11573,6 +12348,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
 
     function setReviewPeriod(period) {
       state.reviewPeriod = period;
+      state.reviewTimelineLimit = 40;
       document.querySelectorAll('[data-review-period]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.reviewPeriod === period);
       });
@@ -11584,6 +12360,12 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       const yearEl = document.getElementById('reviewYearSelect');
       if (monthEl && /^\d{4}-\d{2}$/.test(monthEl.value)) state.reviewMonth = monthEl.value;
       if (yearEl && /^\d{4}$/.test(yearEl.value)) state.reviewYear = yearEl.value;
+      state.reviewTimelineLimit = 40;
+      renderReviewPage();
+    }
+
+    function loadMoreReviewTimeline() {
+      state.reviewTimelineLimit = (state.reviewTimelineLimit || 40) + 40;
       renderReviewPage();
     }
 
@@ -11713,10 +12495,13 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
             </div>
           `;
         } else {
-          timelineBox.innerHTML = scopedList.slice(0, 40).map(h => {
+          const limit = state.reviewTimelineLimit || 40;
+          const visibleList = scopedList.slice(0, limit);
+          const listHtml = visibleList.map(h => {
             const isConsumed = h.action === 'consumed';
             const meta = getCategoryMeta(h.type1);
             const hQty = normalizeQuantity(h.quantity, 1);
+            const safeHid = escapeAttr(h.id);
             const tagBadge = isConsumed
               ? (h.statusKey === 'near' ? '<span style="color:var(--muted); font-weight:400;">[压哨消灭]</span>' : '<span style="color:var(--muted); font-weight:400;">[光盘成功]</span>')
               : '<span style="color:var(--muted); font-weight:400;">[过期清理]</span>';
@@ -11732,19 +12517,23 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
                       <span style="color:var(--muted); font-size:11px;">(${escapeHtml(meta.label)})</span>
                     </div>
                     <div style="font-size:11px; color:var(--muted); margin-top:3px;">
-                      ${tagBadge} ${h.date} · 记录人: ${escapeHtml(h.recorder || '肉大王')}
+                      ${tagBadge} ${escapeHtml(h.date || '')} · 记录人: ${escapeHtml(h.recorder || '肉大王')}
                     </div>
                   </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span style="font-size:11px; color:var(--muted); font-weight:400;">${isConsumed ? `+${hQty} 粮食拯救` : (hQty > 1 ? `损耗 ${hQty} 件` : '产生损耗')}</span>
-                  <button type="button" class="row-btn" onclick="restoreFromHistory('${h.id}')" title="撤回这条记录并将物品放回库存">
+                  <button type="button" class="row-btn" onclick="restoreFromHistory('${safeHid}')" title="撤回这条记录并将物品放回库存">
                     ${svgIcon('icon-undo')} 撤回
                   </button>
                 </div>
               </div>
             `;
           }).join('');
+          const moreBtnHtml = scopedList.length > limit
+            ? `<div class="review-load-more-wrap"><button type="button" class="btn secondary btn-sm" onclick="loadMoreReviewTimeline()">加载更多足迹 (还有 ${scopedList.length - limit} 条)</button></div>`
+            : '';
+          timelineBox.innerHTML = listHtml + moreBtnHtml;
         }
       }
     }
@@ -11773,16 +12562,16 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
           produceDate: target.produceDate || getTodayString(),
           shelfLife: parseInt(target.shelfLife, 10) || 30,
           purchaseDate: target.purchaseDate || '',
-          expireDate: '',
+          expireDate: target.expireDate || '',
           storageLocation: target.storageLocation || '',
           code: target.code || String(Math.floor(1000 + Math.random() * 9000)),
           note: target.note || '',
-          isOpened: false,
-          openedDate: '',
-          openedShelfLife: 0,
+          isOpened: !!target.isOpened,
+          openedDate: target.openedDate || '',
+          openedShelfLife: parseInt(target.openedShelfLife, 10) || 0,
           recorder: target.recorder || '肉大王'
         };
-        ok = await persistProduct(restoredItem, true);
+        ok = await persistProduct(restoredItem, true, { upsertOnConflict: true });
       }
       if (!ok) return;
       saveHistory(loadHistory().filter(h => h.id !== historyId));
@@ -11962,13 +12751,95 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       return `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(chunk)}&spd=5&source=${source}`;
     }
 
+    function isEdibleProductForChef(item) {
+      if (!item) return false;
+      const name = String(item.name || '');
+      const type1 = normalizeCategoryKey(item.type1 || '');
+      const nonEdibleRe = /(猫粮|狗粮|猫砂|猫条|猫罐头|狗罐头|宠物|冻干猫|冻干狗|驱虫|尿垫|狗咬胶|洗洁精|洗碗|洗衣液|洗发|沐浴|肥皂|香皂|牙膏|牙刷|湿巾|垃圾袋|纸巾|抽纸|卷纸|抹布|保鲜膜|保鲜袋|布洛芬|感冒灵|退烧|止咳|胶囊|碘伏|创可贴|药膏|药片|中药|西药|面霜|面膜|精华|口红|防晒|水乳|卸妆|护手|化妆|护肤|洗面奶)/;
+      if (nonEdibleRe.test(name)) return false;
+      if (type1 === '药品' || type1 === '日用品' || type1 === '美妆护肤' || type1 === '宠物区域' || type1 === '宠物') return false;
+      if (type1 === '厨房用品') {
+        return /(酱油|生抽|老抽|醋|蚝油|料酒|调味|鸡精|盐|糖|油|面粉|淀粉|香料|火锅底料)/.test(name);
+      }
+      if (type1 === '食品' || type1 === '饮料') return true;
+      return /(奶|酸奶|茶|咖啡|可乐|果汁|饮|水|面包|蛋糕|饼干|零食|饺子|水饺|汤圆|馄饨|肉|鱼|虾|蛋|菜|果|米|面)/.test(name);
+    }
+
+    function getChefAttentionLists() {
+      const enhanced = state.products
+        .filter(isEdibleProductForChef)
+        .map(p => ({
+          ...p,
+          _stat: calculateStatus(p.produceDate, p.shelfLife, p.purchaseDate, {
+            isOpened: p.isOpened,
+            openedDate: p.openedDate,
+            openedShelfLife: p.openedShelfLife
+          })
+        }));
+      return {
+        expiredList: enhanced.filter(p => p._stat.key === 'expired'),
+        nearList: enhanced.filter(p => p._stat.key === 'near'),
+        staleList: enhanced.filter(p => p._stat.key === 'aging')
+      };
+    }
+
+    function renderChefAttentionList() {
+      const { expiredList, nearList, staleList } = getChefAttentionLists();
+      const totalAttention = expiredList.length + nearList.length + staleList.length;
+      const pillsContainer = document.getElementById('chefPillsContainer');
+      const quickList = document.getElementById('chefQuickActionsList');
+      if (pillsContainer) {
+        pillsContainer.innerHTML = `
+          <span class="chef-pill expired">过期: ${expiredList.length} 件</span>
+          <span class="chef-pill near">临期: ${nearList.length} 件</span>
+          <span class="chef-pill aging">陈旧: ${staleList.length} 件</span>
+        `;
+      }
+      const allAttentionItems = [...expiredList, ...nearList, ...staleList];
+      if (quickList) {
+        if (allAttentionItems.length === 0) {
+          quickList.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:12px;">家中所有食品食材都在新鲜期内，暂无需要紧急处理的食材。</div>`;
+        } else {
+          quickList.innerHTML = allAttentionItems.map(p => {
+            const isExpired = p._stat.key === 'expired';
+            const isNear = p._stat.key === 'near';
+            const qty = normalizeQuantity(p.quantity, 1);
+            const badgeText = isExpired ? `已超期${Math.abs(p._stat.daysLeft)}天` : `剩${p._stat.daysLeft}天`;
+            const cls = isExpired ? 'expired' : (isNear ? 'near' : 'aging');
+            const safeJsId = escapeAttr(p.id);
+            return `
+              <div class="chef-item-row">
+                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                  <span class="status-badge ${cls}">${isExpired ? '过期' : (isNear ? '临期' : '陈旧')}</span>
+                  <span style="font-weight:400; color:var(--navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
+                  ${qty > 1 ? `<span class="badge-qty" style="margin-left:0;">×${qty}</span>` : ''}
+                  <span style="color:var(--muted); font-size:11px; flex:none;">(${badgeText})</span>
+                </div>
+                <div style="display:flex; gap:5px; flex:none;">
+                  <button type="button" class="row-btn finish" onclick="chefHandleItemAction('consume', '${safeJsId}')">吃完</button>
+                  <button type="button" class="row-btn discard" onclick="chefHandleItemAction('waste', '${safeJsId}')">报废</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      return { expiredList, nearList, staleList, totalAttention };
+    }
+
     async function chefHandleItemAction(action, id) {
       const ok = action === 'waste'
         ? await wasteProduct(id)
         : await consumeProduct(id, true);
       if (ok) {
-        if (chefVoiceState.isSpeaking) stopChefSpeech();
-        triggerChefBroadcast(false);
+        const { totalAttention } = renderChefAttentionList();
+        if (totalAttention === 0) {
+          if (chefVoiceState.isSpeaking) stopChefSpeech();
+          const statusTitle = document.getElementById('chefStatusTitle');
+          const adviceContent = document.getElementById('chefAdviceContent');
+          if (statusTitle) statusTitle.textContent = '保鲜大厨 · 全新鲜';
+          if (adviceContent) adviceContent.textContent = `太棒了！当前家中所有食品食材均已处理完毕并处于新鲜状态。`;
+        }
       }
     }
 
@@ -11978,66 +12849,17 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         return;
       }
 
-      const enhanced = state.products.map(p => ({
-        ...p,
-        _stat: calculateStatus(p.produceDate, p.shelfLife, p.purchaseDate, {
-          isOpened: p.isOpened,
-          openedDate: p.openedDate,
-          openedShelfLife: p.openedShelfLife
-        })
-      }));
-
-      const expiredList = enhanced.filter(p => p._stat.key === 'expired');
-      const nearList = enhanced.filter(p => p._stat.key === 'near');
-      const staleList = enhanced.filter(p => p._stat.key === 'aging');
-      const totalAttention = expiredList.length + nearList.length + staleList.length;
-
       document.getElementById('chefBroadcastModal').classList.add('active');
-
-      const pillsContainer = document.getElementById('chefPillsContainer');
+      const { expiredList, nearList, staleList, totalAttention } = renderChefAttentionList();
       const adviceContent = document.getElementById('chefAdviceContent');
-      const quickList = document.getElementById('chefQuickActionsList');
       const statusTitle = document.getElementById('chefStatusTitle');
       const toggleBtn = document.getElementById('btnChefToggleSpeech');
-
-      pillsContainer.innerHTML = `
-        <span class="chef-pill expired">过期: ${expiredList.length} 件</span>
-        <span class="chef-pill near">临期: ${nearList.length} 件</span>
-        <span class="chef-pill aging">陈旧: ${staleList.length} 件</span>
-      `;
-
-      const allAttentionItems = [...expiredList, ...nearList, ...staleList];
-      if (allAttentionItems.length === 0) {
-        quickList.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:12px;">家中所有商品都在新鲜期内，暂无需要紧急处理的食材。</div>`;
-      } else {
-        quickList.innerHTML = allAttentionItems.map(p => {
-          const isExpired = p._stat.key === 'expired';
-          const isNear = p._stat.key === 'near';
-          const qty = normalizeQuantity(p.quantity, 1);
-          const badgeText = isExpired ? `已超期${Math.abs(p._stat.daysLeft)}天` : `剩${p._stat.daysLeft}天`;
-          const cls = isExpired ? 'expired' : (isNear ? 'near' : 'aging');
-          return `
-            <div class="chef-item-row">
-              <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                <span class="status-badge ${cls}">${isExpired ? '过期' : (isNear ? '临期' : '陈旧')}</span>
-                <span style="font-weight:400; color:var(--navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
-                ${qty > 1 ? `<span class="badge-qty" style="margin-left:0;">×${qty}</span>` : ''}
-                <span style="color:var(--muted); font-size:11px; flex:none;">(${badgeText})</span>
-              </div>
-              <div style="display:flex; gap:5px; flex:none;">
-                <button type="button" class="row-btn finish" onclick="chefHandleItemAction('consume', '${p.id}')">吃完</button>
-                <button type="button" class="row-btn discard" onclick="chefHandleItemAction('waste', '${p.id}')">报废</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
 
       if (totalAttention === 0) {
         chefVoiceState.requestId++;
         if (toggleBtn) toggleBtn.disabled = false;
         statusTitle.textContent = '保鲜大厨 · 全新鲜';
-        const freshAdvice = `报告${getCurrentAccountName()}！当前家中所有食品均处于新鲜状态，没有发现陈旧、临期或过期的物品。全家食材保鲜状况极佳，请继续安心享用！`;
+        const freshAdvice = `报告${getCurrentAccountName()}！当前家中所有食品食材均处于新鲜状态，没有发现陈旧、临期或过期的食材（已自动排除非食用日用品/宠物/药品）。全家食材保鲜状况极佳，请继续安心享用！`;
         adviceContent.textContent = freshAdvice;
         speakChefText(freshAdvice);
         return;
