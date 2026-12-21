@@ -249,8 +249,6 @@
     @media (max-width: 768px) { .charts-section { grid-template-columns: 1fr; } }
     .chart-container { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 8px 24px rgba(18, 22, 34, 0.18); border: 1px solid rgba(255, 255, 255, 0.7); }
     .chart-title { text-align: center; font-weight: 600; margin-bottom: 15px; color: var(--text-main); font-size: 1.1rem; }
-    #budgetProgressBar { margin-top: 15px; padding: 4px; background: #eceff1; border-radius: 20px; position: relative; height: 36px; overflow: hidden; }
-    #budgetBase { border-radius: 18px !important; }
     .filter-bar { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px; }
     .filter-bar>div { flex: 1; min-width: 130px; width: auto; }
     .custom-select-wrapper { position: relative; user-select: none; }
@@ -731,8 +729,6 @@
     .image-preview-meta p { font-size: 11px; color: #16a34a; margin: 2px 0 0; }
     .image-remove-btn { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 4px 8px; line-height: 1; }
     .image-remove-btn:hover { color: #ef4444; }
-    .image-demo-link { font-size: 11px; color: #607d8b; text-align: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 4px 0; width: 100%; }
-    .image-demo-link:hover { color: #334155; }
 
     /* === 温暖日记流 (Daily Stream) 样式 === */
     .records-stream-content { display: flex; flex-direction: column; gap: 0; width: 100%; margin-top: 4px; }
@@ -1064,18 +1060,6 @@
     }
     .budget-pencil-icon {
       color: #deb16a !important;
-    }
-    #budgetProgressBar {
-      background: #252f43 !important;
-      border: 1px solid #625e76 !important;
-      border-radius: 20px !important;
-    }
-    #budgetBase {
-      background: #252f43 !important;
-    }
-    #progressText {
-      color: #f3e7d3;
-      font-weight: 500 !important;
     }
 
     /* 年/月 Popover 弹窗 */
@@ -3358,9 +3342,6 @@
       border: 1px solid #586386 !important;
     }
 
-    #progressText.text-safe { color: #f3e7d3 !important; }
-    #progressText.text-over { color: #ff9e9e !important; }
-
     .quick-chip.income-chip.active {
       background: rgba(129, 199, 132, 0.22) !important;
       border-color: #81c784 !important;
@@ -3727,8 +3708,8 @@
           <!-- 隐藏保留旧引用以防兼容问题 -->
           <div id="budgetTitle" style="display:none;"></div>
 
-          <!-- 2. 中间：当前月/当前周切换控件 (置于中间) -->
-          <div class="chart-controls" id="chartCenterControls">
+          <!-- 2. 中间：当前月/当前周切换控件 (仅按周模式显示，按月统一用顶栏切换) -->
+          <div class="chart-controls" id="chartCenterControls" style="display: none;">
             <button class="btn-icon-small" onclick="shiftChartPeriod(-1)" title="上一周期">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -3784,19 +3765,6 @@
         </div>
         <div style="position: relative; height: 280px; width: 100%;">
           <canvas id="monthlyBarChart"></canvas>
-        </div>
-        <div id="budgetProgressBar">
-          <div id="budgetBase" style="height:100%; width:100%; background:#cfd8dc; position:relative; overflow:hidden;">
-            <div id="progressGreen"
-              style="height:100%; width:0%; background:linear-gradient(to right, #a5d6a7, #81c784); position:absolute; left:0; top:0; transition: width 0.5s ease;">
-            </div>
-            <div id="progressRed"
-              style="height:100%; width:0%; background:linear-gradient(to right, #ef9a9a, #e57373); position:absolute; left:0; top:0; transition: width 0.5s ease;">
-            </div>
-            <div id="progressText"
-              style="position:absolute; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:0.85em; z-index:2;">
-            </div>
-          </div>
         </div>
       </div>
 
@@ -3855,29 +3823,6 @@
       <!-- 温暖日记流 容器 -->
       <div id="recordsStreamContent" class="records-stream-content">
         <!-- JS 动态渲染生活流水卡片流 -->
-      </div>
-
-      <!-- 隐藏保留旧 table 结构与分页，确保极端情况下的向后兼容性 -->
-      <div style="display: none;">
-        <table id="expenseTable">
-          <thead>
-            <tr>
-              <th style="width: 40px;"><input type="checkbox" id="selectAll" onclick="toggleAllCheckboxes()" style="height:auto;"></th>
-              <th>统计月份</th>
-              <th>消费日期</th>
-              <th>一级类型</th>
-              <th>记账人</th>
-              <th>二级类型</th>
-              <th>金额</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="expenseList"></tbody>
-        </table>
-        <select id="pageSizeSelect"><option value="10">10</option></select>
-        <input type="number" id="pageJumpInput" value="1">
-        <span id="totalPagesDisplay">1</span>
-        <button id="batchDeleteBtn" onclick="batchDeleteSelected()"></button>
       </div>
     </div>
 
@@ -4222,10 +4167,6 @@
               </div>
               <button type="button" class="image-remove-btn" onclick="clearReceiptImage()" title="移除图片">&times;</button>
             </div>
-
-            <button type="button" class="image-demo-link" onclick="tryDemoReceiptRecognition()">
-              ✨ 试试一张示例外卖小票
-            </button>
           </div>
 
           <!-- 批量识别预览展示区 (>=2条时自动弹出，文本识别与图片识别通用) -->
@@ -5399,25 +5340,6 @@
       renderExpenses();
     }
 
-    function toggleIncomeFilter() {
-      if (currentRecordCategory === 'income') {
-        currentRecordCategory = 'all';
-      } else {
-        currentRecordCategory = 'income';
-      }
-      const catChips = document.querySelectorAll('.category-chips button');
-      catChips.forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === currentRecordCategory);
-      });
-      updateFilterActiveBadge();
-      currentPage = 1;
-      renderExpenses();
-      const recordsPanel = document.querySelector('.records-panel');
-      if (recordsPanel) {
-        recordsPanel.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-
     // ========== 2. 认证界面逻辑 ==========
     function showConfigForm() {
       document.getElementById('configSection').style.display = 'block';
@@ -5473,11 +5395,6 @@
       const list = document.getElementById('typeOptionsList');
       if (list) list.innerHTML = '';
     }
-    function renderDropdownCheckboxes() {}
-    function toggleDropdownItem(e, value) {}
-    function confirmTypeFilter() {}
-    function cancelTypeFilter() {}
-    function updateTriggerText() {}
 
     // --- 找一找生活的小足迹 筛选弹窗 (图一样式) 控制 ---
     function openFilterModal() {
@@ -6852,34 +6769,6 @@
       return 1;
     }
 
-    function shiftWeekPeriod(statMonth, weekIndex, offset) {
-      let [y, m] = statMonth.split('-').map(Number);
-      let curWeeks = getWeeksForStatMonth(statMonth);
-      let targetIdx = weekIndex + offset;
-
-      while (targetIdx < 1) {
-        m -= 1;
-        if (m < 1) { m = 12; y -= 1; }
-        statMonth = `${y}-${String(m).padStart(2, '0')}`;
-        curWeeks = getWeeksForStatMonth(statMonth);
-        targetIdx += curWeeks.length;
-      }
-
-      while (targetIdx > curWeeks.length) {
-        targetIdx -= curWeeks.length;
-        m += 1;
-        if (m > 12) { m = 1; y += 1; }
-        statMonth = `${y}-${String(m).padStart(2, '0')}`;
-        curWeeks = getWeeksForStatMonth(statMonth);
-      }
-
-      return {
-        statMonth: statMonth,
-        weekIndex: targetIdx,
-        weekInfo: curWeeks[targetIdx - 1]
-      };
-    }
-
     function getWeekExpenseTotal(weekInfo) {
       const start = weekInfo.startDateStr;
       const end = weekInfo.endDateStr;
@@ -6963,11 +6852,6 @@
       }
     }
 
-    function shiftWeekPickerMonth(offset) {
-      // 保持当前月，不支持周弹窗跨月
-      renderWeekPickerList();
-    }
-
     function renderWeekPickerList() {
       const activeMonth = selectedChartMonth || currentGlobalMonth;
       const displayEl = document.getElementById('pickerWeekMonthDisplay');
@@ -7024,13 +6908,16 @@
       if (monthlyBarChart) monthlyBarChart.destroy();
 
       const budgetArea = document.getElementById('chartBudgetArea');
-      const budgetProgressBar = document.getElementById('budgetProgressBar');
+      const centerControls = document.getElementById('chartCenterControls');
       const chartDateDisplay = document.getElementById('chartDateDisplay');
       const prevPeriodBtn = document.querySelector('#chartCenterControls .btn-icon-small:first-child');
       const nextPeriodBtn = document.querySelector('#chartCenterControls .btn-icon-small:last-child');
 
       if (currentChartMode === 'month') {
-        // ========== 1. 按月模式 ==========
+        // ========== 1. 按月模式 (顶栏已有全局选月器，此处隐藏重复选月器) ==========
+        if (centerControls) {
+          centerControls.style.display = 'none';
+        }
         if (prevPeriodBtn) {
           prevPeriodBtn.disabled = false;
           prevPeriodBtn.style.opacity = '1';
@@ -7081,35 +6968,6 @@
           }
           const budgetTag = document.getElementById('chartBudgetTag');
           if (budgetTag) budgetTag.textContent = `(预算 ¥${currentBudget})`;
-        }
-
-        // 显示并更新进度条
-        if (budgetProgressBar) {
-          budgetProgressBar.style.display = 'block';
-          const safeBudget = currentBudget > 0 ? currentBudget : 0;
-          const percent = safeBudget > 0 ? Math.min(100, (selectedTotal / safeBudget) * 100) : (selectedTotal > 0 ? 100 : 0);
-          const remain = Math.round((safeBudget - selectedTotal) * 100) / 100;
-
-          const pGreen = document.getElementById('progressGreen');
-          const pRed = document.getElementById('progressRed');
-          const pText = document.getElementById('progressText');
-
-          if (remain >= 0) {
-            pGreen.style.width = (safeBudget > 0 ? ((remain / safeBudget) * 100) : 0) + '%';
-            pRed.style.width = '0%';
-            pText.textContent = `${selectedChartMonth} 剩余 ¥ ${remain.toFixed(0)} (${(100 - percent).toFixed(0)}%)`;
-            pText.classList.add('text-safe');
-            pText.classList.remove('text-over');
-          } else {
-            pGreen.style.width = '0%';
-            const overPercent = safeBudget > 0 ? Math.min(100, (Math.abs(remain) / safeBudget) * 100) : 100;
-            const overRate = safeBudget > 0 ? ((Math.abs(remain) / safeBudget) * 100).toFixed(0) : '100';
-
-            pRed.style.width = overPercent + '%';
-            pText.textContent = `${selectedChartMonth} 超支 ¥ ${Math.abs(remain).toFixed(0)} (超 ${overRate}%)`;
-            pText.classList.add('text-over');
-            pText.classList.remove('text-safe');
-          }
         }
 
         // 颜色逻辑: 中间选中的月份高亮 (暮色像素配色)
@@ -7198,6 +7056,9 @@
 
       } else {
         // ========== 2. 按周模式 (只在当月切换，横坐标为第一周、第二周等) ==========
+        if (centerControls) {
+          centerControls.style.display = 'flex';
+        }
         const currentMonthWeeks = getWeeksForStatMonth(selectedChartMonth);
         if (!selectedWeekIndex || selectedWeekIndex < 1 || selectedWeekIndex > currentMonthWeeks.length) {
           selectedWeekIndex = getDefaultWeekIndexForMonth(selectedChartMonth);
@@ -7230,9 +7091,6 @@
         // 周模式：预算与修改预算按月去除
         if (budgetArea) {
           budgetArea.style.display = 'none';
-        }
-        if (budgetProgressBar) {
-          budgetProgressBar.style.display = 'none';
         }
 
         // 颜色逻辑: 选中的周高亮琥珀金，其余暗紫灰 (暮色像素配色)
@@ -7410,10 +7268,6 @@
       });
     }
 
-    function shiftChartMonth(offset) {
-      shiftGlobalMonth(offset);
-    }
-
     function renderEChartsPie() {
       const dom = document.getElementById('echartsPie');
       if (!dom) return;
@@ -7538,7 +7392,6 @@
       currentPage = 1;
       renderExpenses();
     }
-    function applyDateRangeFilter() { const start = document.getElementById('startDate').value; const end = document.getElementById('endDate').value; if (start && end && start > end) { alert('开始时间不能晚于结束时间'); document.getElementById('startDate').value = ''; return; } currentPage = 1; renderExpenses(); }
     function resetFilters() {
       isLargeOnlyFilter = false;
       isWasteOnlyFilter = false;
@@ -7578,11 +7431,6 @@
       currentPage = 1;
       setGlobalMonth(currentMonth);
     }
-    function changePageSize() { pageSize = parseInt(document.getElementById('pageSizeSelect').value); currentPage = 1; renderExpenses(); }
-    function jumpToPage() { const inputVal = parseInt(document.getElementById('pageJumpInput').value); const maxPage = Math.ceil(filteredExpenses.length / pageSize) || 1; if (isNaN(inputVal) || inputVal < 1) currentPage = 1; else if (inputVal > maxPage) currentPage = maxPage; else currentPage = inputVal; renderTable(); document.getElementById('pageJumpInput').value = currentPage; }
-    function changePageRelative(offset) { const maxPage = Math.ceil(filteredExpenses.length / pageSize) || 1; let newPage = currentPage + offset; if (newPage < 1) newPage = 1; if (newPage > maxPage) newPage = maxPage; if (newPage !== currentPage) { currentPage = newPage; renderTable(); document.getElementById('pageJumpInput').value = currentPage; } }
-    function checkBatchBtn() { const n = document.querySelectorAll('.item-cb:checked').length; const btn = document.getElementById('batchDeleteBtn'); btn.disabled = (n === 0); btn.style.opacity = n === 0 ? '0.5' : '1'; }
-    function toggleAllCheckboxes() { const v = document.getElementById('selectAll').checked; document.querySelectorAll('.item-cb').forEach(c => c.checked = v); checkBatchBtn(); }
 
     // --- AI 文本智能识别 (使用激活的大模型，支持单条与连续多条批量) ---
     let currentBatchAiItems = [];
@@ -8987,37 +8835,6 @@ ${JSON.stringify(currentListForAi)}
       }
     }
 
-    function tryDemoReceiptRecognition() {
-      const svgReceipt = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260" fill="#fffdfa">
-        <rect width="200" height="260" rx="8" fill="#fffdfa" stroke="#cbd5e1" stroke-width="2"/>
-        <text x="100" y="36" font-size="15" font-weight="bold" fill="#334155" text-anchor="middle">汪汪咖啡店</text>
-        <text x="100" y="56" font-size="10" fill="#94a3b8" text-anchor="middle">-------------------------</text>
-        <text x="24" y="80" font-size="12" fill="#475569">生椰拿铁 (大杯)</text>
-        <text x="176" y="80" font-size="12" fill="#1e293b" text-anchor="end">¥ 28.50</text>
-        <text x="24" y="105" font-size="11" fill="#64748b">海盐芝士蛋糕</text>
-        <text x="176" y="105" font-size="11" fill="#1e293b" text-anchor="end">¥ 22.00</text>
-        <text x="100" y="130" font-size="10" fill="#94a3b8" text-anchor="middle">-------------------------</text>
-        <text x="24" y="155" font-size="12" font-weight="bold" fill="#334155">合计实付</text>
-        <text x="176" y="155" font-size="14" font-weight="bold" fill="#e11d48" text-anchor="end">¥ 50.50</text>
-        <text x="100" y="190" font-size="10" fill="#94a3b8" text-anchor="middle">微信支付凭证</text>
-        <text x="100" y="210" font-size="9" fill="#cbd5e1" text-anchor="middle">感谢惠顾，汪汪常在</text>
-      </svg>`;
-      const dataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(svgReceipt);
-      displayReceiptImage(dataUrl, '【示例小票】汪汪咖啡外卖单.png');
-
-      const todayStr = getLocalDateStr();
-      const demoItems = [
-        { flowType: 'expense', amount: 28.50, type1: '喝', type2: '汪汪咖啡店 · 生椰拿铁', date: todayStr },
-        { flowType: 'expense', amount: 22.00, type1: '吃', type2: '汪汪咖啡店 · 海盐芝士蛋糕', date: todayStr }
-      ];
-      renderBatchPreview(demoItems);
-      const statusEl = document.getElementById('imagePreviewStatus');
-      if (statusEl) {
-        statusEl.innerHTML = '<span style="color:#16a34a;">✨ 示例小票识别成功！已拆解出 2 笔明细（上传真实图片将自动调用 AI 多模态识别多条）</span>';
-      }
-      showModalToast('✨ 示例识别成功，提取出 2 笔账单！');
-    }
-
     function showModalToast(msg) {
       const toast = document.getElementById('modalToast');
       if (toast) {
@@ -9049,18 +8866,6 @@ ${JSON.stringify(currentListForAi)}
       }
     });
 
-    function showUnsupportedTip(feature) {
-      const toast = document.getElementById('modalToast');
-      if (toast) {
-        toast.textContent = `💡 ${feature}暂不支持哦~`;
-        toast.style.display = 'block';
-        clearTimeout(window._modalToastTimer);
-        window._modalToastTimer = setTimeout(() => {
-          if (toast) toast.style.display = 'none';
-        }, 2500);
-      }
-    }
-
     function populateModalMemberOptions(selectedVal) {
       const sel = document.getElementById('modalMember');
       if (!sel) return;
@@ -9080,17 +8885,6 @@ ${JSON.stringify(currentListForAi)}
         sel.value = selectedVal;
       } else {
         sel.value = curMember;
-      }
-    }
-
-    function toggleModalAiSection() {
-      const drawer = document.getElementById('modalAiDrawer');
-      if (!drawer) return;
-      const isVisible = drawer.style.display === 'block';
-      drawer.style.display = isVisible ? 'none' : 'block';
-      const pill = document.getElementById('btnToggleAiDrawer');
-      if (pill) {
-        pill.innerHTML = isVisible ? '<span>✨ AI 文本填单</span>' : '<span>收起 AI ✕</span>';
       }
     }
 
@@ -9655,21 +9449,6 @@ ${JSON.stringify(currentListForAi)}
         renderExpenses();
       } catch (err) {
         alert('删除失败: ' + err.message);
-      }
-    }
-    async function batchDeleteSelected() {
-      const ids = Array.from(document.querySelectorAll('.item-cb:checked')).map(c => c.value);
-      if (!confirm(`确定删除 ${ids.length} 条?`)) return;
-      try {
-        const { error } = await sbClient.from(SUPABASE_TABLE).delete().in('id', ids);
-        if (error) throw error;
-        bumpMutationVersion();
-        allExpenses = allExpenses.filter(e => !ids.includes(e.id));
-        saveExpensesToCache(allExpenses);
-        renderExpenses();
-        document.getElementById('selectAll').checked = false;
-      } catch (err) {
-        alert('批量删除失败: ' + err.message);
       }
     }
 
@@ -10250,10 +10029,6 @@ ${JSON.stringify(currentListForAi)}
       } else {
         noteInput.value = customText;
       }
-    }
-
-    function selectWasteReasonTag(tag) {
-      toggleWasteReasonTile(tag, null);
     }
 
     function openRetroSetup() {

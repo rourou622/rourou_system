@@ -3207,7 +3207,7 @@
       color: var(--blue);
       border: 1px solid var(--line-strong);
       box-shadow: 0 6px 18px rgba(28, 53, 82, 0.16);
-      display: grid;
+      display: none;
       place-items: center;
       cursor: pointer;
       transition: transform 0.18s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -3217,30 +3217,6 @@
       background: #f4f8fd;
       border-color: #8aabc9;
       transform: translateY(-2px);
-    }
-
-    .speaker-fab {
-      width: 52px;
-      height: 52px;
-      display: grid;
-      place-items: center;
-      background: var(--blue);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      border-radius: 50%;
-      box-shadow: 0 6px 18px rgba(28, 53, 82, 0.24);
-      cursor: pointer;
-      transition: transform 0.18s ease, background-color 0.15s ease;
-    }
-
-    .speaker-fab:hover {
-      background: #315985;
-      transform: translateY(-2px) scale(1.05);
-    }
-
-    .speaker-fab .icon {
-      width: 25px;
-      height: 25px;
     }
 
     /* ========================================================
@@ -3982,12 +3958,8 @@
         bottom: 14px;
       }
 
-      .speaker-fab {
-        width: 50px;
-        height: 50px;
-      }
-
       .floating-add {
+        display: grid;
         width: 48px;
         height: 48px;
       }
@@ -4451,12 +4423,6 @@
           </h1>
           <p class="hero-subtitle" id="heroSubtitle">家里有 0 件物品需要留意</p>
           <div class="hero-actions">
-            <button type="button" class="btn primary" onclick="openAddModal()">
-              <svg class="icon" aria-hidden="true">
-                <use href="#icon-plus" />
-              </svg>
-              <span>添加物品</span>
-            </button>
             <button type="button" class="btn soft" onclick="switchPage('review')">
               <svg class="icon" aria-hidden="true">
                 <use href="#icon-trophy" />
@@ -4927,17 +4893,11 @@
     </section>
   </div>
 
-  <!-- 右下角悬浮球：快速添加 + 保鲜大厨小喇叭 -->
+  <!-- 右下角悬浮球：移动端快速添加 -->
   <div class="fab-dock">
     <button type="button" class="floating-add" onclick="openAddModal()" title="快捷新增物品" aria-label="快捷新增物品">
       <svg class="icon" style="width:22px; height:22px; stroke-width:2.3;" aria-hidden="true">
         <use href="#icon-plus" />
-      </svg>
-    </button>
-    <button type="button" class="speaker-fab" onclick="triggerChefBroadcast()" title="保鲜大厨：播报鲜度和吃法建议"
-      aria-label="保鲜大厨：播报鲜度和吃法建议">
-      <svg class="icon" aria-hidden="true">
-        <use href="#icon-volume" />
       </svg>
     </button>
   </div>
@@ -11064,11 +11024,6 @@ ${JSON.stringify(currentListForAi)}
       updateLivePreview();
     }
 
-    function parseJsonSafely(str) {
-      const items = parseItemsArraySafely(str);
-      return items[0] || null;
-    }
-
     // ==========================================
     // 9. 设置与 Supabase / AI 配置管理
     // ==========================================
@@ -12287,6 +12242,7 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
     function recordHistory(item, action, statKey) {
       const list = loadHistory();
       const nowTs = Date.now();
+      const currentActor = getCurrentAccountName();
       list.unshift({
         id: 'h-' + nowTs + '-' + Math.random().toString(36).slice(2, 5),
         productId: item.id,
@@ -12296,7 +12252,8 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         action,
         date: getTodayString(),
         createdAt: nowTs,
-        recorder: item.recorder || getCurrentAccountName(),
+        operator: currentActor,
+        recorder: item.recorder || currentActor,
         statusKey: statKey || (item._stat ? item._stat.key : 'fresh'),
         produceDate: item.produceDate,
         shelfLife: item.shelfLife,
@@ -12320,30 +12277,45 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       const total = consumed + wasted;
       const rate = total > 0 ? Math.round((consumed / total) * 100) : 100;
 
-      const ownerName = getCurrentAccountName();
+      const memberStats = new Map();
+      list.forEach(h => {
+        if (h.action !== 'consumed' && h.action !== 'wasted') return;
+        const memberName = String(h.operator || h.recorder || '家庭成员').trim() || '家庭成员';
+        if (!memberStats.has(memberName)) {
+          memberStats.set(memberName, { name: memberName, consumed: 0, wasted: 0 });
+        }
+        const entry = memberStats.get(memberName);
+        const qty = normalizeQuantity(h.quantity, 1);
+        if (h.action === 'consumed') entry.consumed += qty;
+        else entry.wasted += qty;
+      });
+      const memberBreakdown = [...memberStats.values()]
+        .sort((a, b) => (b.consumed + b.wasted) - (a.consumed + a.wasted));
+
+      const familyName = (typeof localStorage !== 'undefined' && localStorage.getItem(FAMILY_NAME_KEY)) || '肉肉温馨小窝';
       let medalIcon = 'GOLD';
-      let medal = `金牌光盘先锋 · ${ownerName}`;
+      let medal = `金牌光盘家庭 · ${familyName}`;
       let medalDesc = '保鲜拯救率极高，几乎零浪费，守护每一份食物！';
 
       if (total === 0) {
         medalIcon = 'NEW';
-        medal = `粮食保卫新星 · ${ownerName}`;
+        medal = `粮食保卫新家庭 · ${familyName}`;
         medalDesc = '快去消灭第一批食物，点亮光盘徽章吧！';
       } else if (rate >= 90) {
         medalIcon = 'GOLD';
-        medal = `金牌光盘先锋 · ${ownerName}`;
-        medalDesc = `全家保鲜拯救率高达 ${rate}%！完美利用每一件食物，超级贤惠！`;
+        medal = `金牌光盘家庭 · ${familyName}`;
+        medalDesc = `全家保鲜拯救率高达 ${rate}%！完美利用每一件食物，默契满分！`;
       } else if (rate >= 75) {
         medalIcon = 'SILVER';
-        medal = `家庭保鲜能手 · ${ownerName}`;
+        medal = `家庭保鲜能手 · ${familyName}`;
         medalDesc = `全家保鲜拯救率达 ${rate}%，继续保持，多消灭临期商品！`;
       } else {
         medalIcon = 'BRONZE';
-        medal = `护粮保卫标兵 · ${ownerName}`;
+        medal = `护粮保卫家庭 · ${familyName}`;
         medalDesc = `全家保鲜拯救率当前为 ${rate}%，请关注临期预警，优先消灭快到期的食物哦！`;
       }
 
-      return { consumed, wasted, total, rate, medalIcon, medal, medalDesc, list };
+      return { consumed, wasted, total, rate, medalIcon, medal, medalDesc, list, memberBreakdown };
     }
 
     function setReviewPeriod(period) {
@@ -12400,7 +12372,10 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       const s = getHallOfFameStats(scopedList);
       document.getElementById('reviewMedalRank').textContent = `${s.medalIcon} · 家庭光盘防浪费荣誉称号`;
       document.getElementById('reviewMedalTitle').textContent = s.medal;
-      document.getElementById('reviewMedalDesc').textContent = s.medalDesc;
+      const contribSuffix = s.memberBreakdown.length > 0
+        ? ` · 成员贡献：${s.memberBreakdown.map(m => `${m.name} 吃完${m.consumed}件${m.wasted > 0 ? `/报废${m.wasted}件` : ''}`).join('，')}`
+        : '';
+      document.getElementById('reviewMedalDesc').textContent = s.medalDesc + contribSuffix;
 
       document.getElementById('rev-count-active').textContent = state.products.length;
       document.getElementById('rev-count-consumed').textContent = s.consumed;
@@ -12601,25 +12576,16 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       notify('功劳复盘足迹已重置');
     }
 
-    // 保留旧函数签名兼容
-    function openHallOfFameModal() { switchPage('review'); }
-    function closeHallOfFameModal() { /* no-op: now integrated as 功劳复盘 tab */ }
-
     // ==========================================
     // 13. 保鲜大厨 · 小喇叭语音播报与消灭妙招
     // ==========================================
-    const CHEF_SILENT_WAV_URI = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
-
     const chefVoiceState = {
       isSpeaking: false,
       utterance: null,
-      audioEl: null,
       currentText: '',
       sessionId: 0,
       requestId: 0,
-      watchdogTimer: null,
-      preferAudioFallback: false,
-      awaitingUserTap: false
+      watchdogTimer: null
     };
 
     function isNativeSpeechSupported() {
@@ -12636,57 +12602,6 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
       if (chefVoiceState.watchdogTimer) {
         clearTimeout(chefVoiceState.watchdogTimer);
         chefVoiceState.watchdogTimer = null;
-      }
-    }
-
-    function clearAudioHandlers(audio) {
-      if (!audio) return;
-      audio.onplaying = null;
-      audio.onended = null;
-      audio.onerror = null;
-    }
-
-    function ensureChefAudioElement() {
-      if (chefVoiceState.audioEl) return chefVoiceState.audioEl;
-      if (typeof Audio === 'undefined') return null;
-      const audio = new Audio();
-      audio.preload = 'auto';
-      audio.playsInline = true;
-      if (typeof audio.setAttribute === 'function') {
-        audio.setAttribute('playsinline', '');
-        audio.setAttribute('webkit-playsinline', '');
-      }
-      chefVoiceState.audioEl = audio;
-      return audio;
-    }
-
-    // 在异步请求大模型前同步“预热/解锁”音频元素，尽量保留移动端自动播放权限
-    function unlockChefAudioPlayback() {
-      if (isNativeSpeechSupported()) {
-        try { window.speechSynthesis.getVoices(); } catch (_) { }
-      }
-      const audio = ensureChefAudioElement();
-      if (!audio) return;
-      try {
-        clearAudioHandlers(audio);
-        audio.muted = true;
-        audio.src = CHEF_SILENT_WAV_URI;
-        const p = audio.play();
-        if (p && typeof p.then === 'function') {
-          p.then(() => {
-            if (!chefVoiceState.isSpeaking) {
-              try { audio.pause(); } catch (_) { }
-              audio.muted = false;
-            }
-          }).catch(() => {
-            audio.muted = false;
-          });
-        } else {
-          try { audio.pause(); } catch (_) { }
-          audio.muted = false;
-        }
-      } catch (_) {
-        audio.muted = false;
       }
     }
 
@@ -12745,10 +12660,6 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         }
       }
       return merged;
-    }
-
-    function buildOnlineTtsUrl(chunk, source = 'web') {
-      return `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(chunk)}&spd=5&source=${source}`;
     }
 
     function isEdibleProductForChef(item) {
@@ -12871,7 +12782,9 @@ create policy "Enable all access for anon" on ${DEFAULT_SB_CONFIG_TABLE} for all
         toggleBtn.disabled = true;
         toggleBtn.textContent = '准备中...';
       }
-      unlockChefAudioPlayback();
+      if (isNativeSpeechSupported()) {
+        try { window.speechSynthesis.getVoices(); } catch (_) { }
+      }
       statusTitle.textContent = '大厨定制食谱中...';
       adviceContent.textContent = '大厨正在根据这批陈旧、临期与过期食材，为您定制消灭建议与搭配灵感...';
       generateChefAdviceAndSpeak(expiredList, nearList, staleList, myReqId);
@@ -12961,19 +12874,21 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
       stopChefSpeech({ keepTitle: true });
       const mySession = chefVoiceState.sessionId;
       chefVoiceState.currentText = cleanText;
-      chefVoiceState.awaitingUserTap = false;
+
+      if (!isNativeSpeechSupported()) {
+        chefVoiceState.isSpeaking = false;
+        updateChefVoiceUI(false, '当前浏览器不支持本地语音朗读，请直接阅读文字建议', '暂不支持朗读');
+        const toggleBtn = document.getElementById('btnChefToggleSpeech');
+        if (toggleBtn) toggleBtn.disabled = true;
+        return;
+      }
 
       const chunks = splitTextIntoSpeechChunks(cleanText, 70);
       if (chunks.length === 0) return;
 
       chefVoiceState.isSpeaking = true;
-      updateChefVoiceUI(true, '正在准备语音播报...');
-
-      if (isNativeSpeechSupported() && !chefVoiceState.preferAudioFallback) {
-        speakChunksViaNative(chunks, 0, mySession);
-      } else {
-        speakChunksViaOnlineAudio(chunks, 0, mySession, 'web');
-      }
+      updateChefVoiceUI(true, '正在准备本地语音播报...');
+      speakChunksViaNative(chunks, 0, mySession);
     }
 
     function speakChunksViaNative(chunks, idx, mySession) {
@@ -12985,13 +12900,13 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
       }
 
       let started = false;
-      const fallbackToOnline = () => {
+      const handleNativeSpeechError = () => {
         if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
         clearChefWatchdog();
         try { window.speechSynthesis.cancel(); } catch (_) { }
         chefVoiceState.utterance = null;
-        chefVoiceState.preferAudioFallback = true;
-        speakChunksViaOnlineAudio(chunks.slice(idx), 0, mySession, 'web');
+        chefVoiceState.isSpeaking = false;
+        updateChefVoiceUI(false, '本地语音播报未启动，可点「重新朗读」重试或直接看文字', '重新朗读');
       };
 
       try {
@@ -13008,9 +12923,9 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
         clearChefWatchdog();
         chefVoiceState.watchdogTimer = setTimeout(() => {
           if (!started && mySession === chefVoiceState.sessionId && chefVoiceState.isSpeaking) {
-            fallbackToOnline();
+            handleNativeSpeechError();
           }
-        }, 1800);
+        }, 3000);
 
         utterance.onstart = () => {
           if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
@@ -13027,102 +12942,13 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
 
         utterance.onerror = () => {
           if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-          fallbackToOnline();
+          handleNativeSpeechError();
         };
 
         chefVoiceState.utterance = utterance;
         window.speechSynthesis.speak(utterance);
       } catch (_) {
-        fallbackToOnline();
-      }
-    }
-
-    function speakChunksViaOnlineAudio(chunks, idx, mySession, source = 'web', wechatRetried = false) {
-      if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-      if (idx >= chunks.length) {
-        chefVoiceState.isSpeaking = false;
-        updateChefVoiceUI(false, '播报已完毕');
-        return;
-      }
-
-      const audio = ensureChefAudioElement();
-      if (!audio) {
-        chefVoiceState.isSpeaking = false;
-        updateChefVoiceUI(false, '当前环境不支持音频播报', '重新朗读');
-        notify('当前环境不支持语音播放');
-        return;
-      }
-
-      clearAudioHandlers(audio);
-      clearChefWatchdog();
-      audio.muted = false;
-      audio.volume = 1.0;
-
-      const handleChunkError = (msg = '语音播放失败，可点「重新朗读」重试') => {
-        if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-        clearChefWatchdog();
-        clearAudioHandlers(audio);
-        if (source === 'web') {
-          speakChunksViaOnlineAudio(chunks, idx, mySession, 'wise', false);
-          return;
-        }
-        chefVoiceState.isSpeaking = false;
-        updateChefVoiceUI(false, msg, '重新朗读');
-        notify('在线语音加载失败，请检查网络或媒体音量后重试');
-      };
-
-      chefVoiceState.watchdogTimer = setTimeout(() => {
-        if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-        try { audio.pause(); } catch (_) { }
-        handleChunkError('语音加载超时，可点「重新朗读」重试');
-      }, 10000);
-
-      audio.onplaying = () => {
-        if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-        clearChefWatchdog();
-        updateChefVoiceUI(true, '保鲜大厨正在为您播报...');
-      };
-
-      audio.onended = () => {
-        if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-        clearChefWatchdog();
-        speakChunksViaOnlineAudio(chunks, idx + 1, mySession, source, false);
-      };
-
-      audio.onerror = () => handleChunkError();
-
-      try {
-        audio.src = buildOnlineTtsUrl(chunks[idx], source);
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(err => {
-            if (mySession !== chefVoiceState.sessionId || !chefVoiceState.isSpeaking) return;
-            clearChefWatchdog();
-            const errText = `${err?.name || ''} ${err?.message || ''}`;
-            const isAutoplayErr = err?.name === 'NotAllowedError' || /notallowed|gesture|interact|autoplay/i.test(errText);
-            if (isAutoplayErr) {
-              if (!wechatRetried && typeof window !== 'undefined' && window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
-                try {
-                  window.WeixinJSBridge.invoke('getNetworkType', {}, () => {
-                    if (mySession === chefVoiceState.sessionId && chefVoiceState.isSpeaking) {
-                      speakChunksViaOnlineAudio(chunks, idx, mySession, source, true);
-                    }
-                  });
-                  return;
-                } catch (_) { }
-              }
-              clearAudioHandlers(audio);
-              chefVoiceState.isSpeaking = false;
-              chefVoiceState.awaitingUserTap = true;
-              updateChefVoiceUI(false, '食谱已就绪，请点「开始朗读」播放', '开始朗读');
-              notify('浏览器限制自动发声，请点击「开始朗读」按钮播放');
-              return;
-            }
-            handleChunkError();
-          });
-        }
-      } catch (_) {
-        handleChunkError();
+        handleNativeSpeechError();
       }
     }
 
@@ -13132,16 +12958,8 @@ ${staleList.length > 0 ? `【存放较久陈旧】：${staleList.map(p => `${p.n
       if (isNativeSpeechSupported()) {
         try { window.speechSynthesis.cancel(); } catch (_) { }
       }
-      if (chefVoiceState.audioEl) {
-        clearAudioHandlers(chefVoiceState.audioEl);
-        try {
-          chefVoiceState.audioEl.pause();
-          chefVoiceState.audioEl.currentTime = 0;
-        } catch (_) { }
-      }
       chefVoiceState.utterance = null;
       chefVoiceState.isSpeaking = false;
-      chefVoiceState.awaitingUserTap = false;
       if (!options.keepTitle) {
         updateChefVoiceUI(false);
       }
